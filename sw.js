@@ -1,6 +1,6 @@
 // Scope-isolated cache; only known static resources, no cross-site caching.
 const PREFIX='drowned-light-'+self.registration.scope+'-';
-const CACHE=PREFIX+'0.9.2-rc.3';
+const CACHE=PREFIX+'0.9.3-rc.4';
 const FILES=['./','./index.html','./style.css','./src/main.js','./src/world.js','./src/art.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./assets/blacktide-wide.png','./assets/blacktide-scene.png','./assets/cover-wide.jpg','./assets/cover-portrait.jpg'];
 const URLS=new Set(FILES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
