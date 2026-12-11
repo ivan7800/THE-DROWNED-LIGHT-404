@@ -279,3 +279,40 @@ export const NOTES_EN={
  dcReward_workshop:['Case file: Tide memorial','The 1891 photograph shows Mercer, Ward and a third man who casts no shadow. The inscription reads: “The relief never comes from outside.”'],
  dcGuide_workshop:['Warning: Darkroom','Development requires the correct plate. Consult the workshop note.']
 };
+
+
+// RC5 locomotion is transient, deliberately outside the persistent save schema.
+// The campaign clock and all danger rules remain in tick/enter.
+export function createLocomotion(){
+ return {velocity:0,stamina:100,exhausted:false,gait:'idle',distance:0,phase:0};
+}
+export function stopLocomotion(m){
+ return {...m,velocity:0,distance:0,gait:'idle'};
+}
+export function stepLocomotion(m,input,seconds,terrain=1){
+ const dt=Number.isFinite(seconds)?Math.max(0,Math.min(.05,seconds)):0;
+ if(!dt)return {...m,distance:0};
+ const direction=Number.isFinite(input?.direction)?Math.sign(input.direction):0;
+ const crouch=!!input?.crouch, wantsRun=!!input?.run&&!crouch&&direction!==0;
+ const factor=Number.isFinite(terrain)?Math.max(.4,Math.min(1,terrain)):1;
+ let stamina=Number.isFinite(m.stamina)?Math.max(0,Math.min(100,m.stamina)):100;
+ let exhausted=!!m.exhausted;
+ if(exhausted&&stamina>=28)exhausted=false;
+ const run=wantsRun&&!exhausted&&stamina>0;
+ const target=direction*(crouch?62:run?188:112)*factor;
+ let velocity=Number.isFinite(m.velocity)?m.velocity:0;
+ const reversing=target!==0&&velocity!==0&&Math.sign(target)!==Math.sign(velocity);
+ const rate=target===0||reversing||Math.abs(target)<Math.abs(velocity)?3000:2200;
+ const previous=velocity;
+ velocity+=Math.max(-rate*dt,Math.min(rate*dt,target-velocity));
+ // Bound braking travel to a few pixels; no continued movement in a menu.
+ const distance=(previous+velocity)*dt/2;
+ if(run)stamina=Math.max(0,stamina-24*dt);
+ else stamina=Math.min(100,stamina+(direction?9:18)*dt);
+ if(stamina===0)exhausted=true;
+ const moving=Math.abs(distance)>.001;
+ const gait=crouch?'crouch':moving?(run?'run':'walk'):'idle';
+ const stride=gait==='run'?11:gait==='crouch'?6:9;
+ const phase=((Number.isFinite(m.phase)?m.phase:0)+Math.abs(distance)/stride)%12;
+ return {velocity,stamina,exhausted,gait,distance,phase};
+}
