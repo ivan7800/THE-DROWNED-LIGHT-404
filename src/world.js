@@ -395,9 +395,10 @@ export function ancientAnswer(id,positions){
 export function abyssSoundscape(s,gait='idle',stamina=100){
  const room=ROOMS[s.room],outdoor=OUTDOORS.includes(s.room),w=weather(s);
  const f=presenceFeedback(s),hazard=directorDanger(s);
- const finalHazard=s.finale&&!s.finale.failed&&!s.finale.ending&&['gallery','choir'].includes(s.room)&&s.finale.phase>=6;
+ const hidden=f?.state==='hidden';
+ const finalHazard=s.finale&&!s.finale.failed&&!s.finale.ending&&['gallery','choir'].includes(s.room)&&FINAL_ROOMS[s.finale.stage]===s.room&&s.finale.phase>=6;
  const darkness=s.night&&!s.island?Math.max(0,Math.min(1,s.night.dark/150)):0;
- const tension=Math.min(1,Math.max(darkness*.85,f?.contact?1:f?.dangerous?.45+(f.intensity||0)*.35:f?.hidden?.12:0,hazard||finalHazard?.72:0));
+ const tension=Math.min(1,Math.max(darkness*.85,f?.contact?1:f?.dangerous?.45+(f.intensity||0)*.35:hidden?.12:0,(hazard||finalHazard)?.72:0));
  const fatigue=Math.max(0,Math.min(1,1-(Number.isFinite(stamina)?stamina:100)/100));
  const running=gait==='run';
  const breath=Math.min(1,Math.max(fatigue*.65,running?.55:0,tension*.7));
@@ -406,7 +407,7 @@ export function abyssSoundscape(s,gait='idle',stamina=100){
  const machine=!!s.powered&&['store','lamp','radio'].includes(s.room);
  return {tension,breath,heartbeat:tension>=.35,beatInterval:Math.max(.45,1.05-tension*.57),
   wave:shore?.055:0,rain:rain*(outdoor?1:.22),machine:machine?.026:0,
-  storm:outdoor&&w==='Tormenta',quiet:!!f?.hidden,musicGain:Math.max(.22,1-tension*.65),
+  storm:outdoor&&w==='Tormenta',quiet:hidden,musicGain:Math.max(.22,1-tension*.65),
   surface:shore?'shore':outdoor?'earth':['hall','bedroom','radio','kitchen','store'].includes(s.room)?'wood':'stone',
   pan:f?.pan??0};
 }
