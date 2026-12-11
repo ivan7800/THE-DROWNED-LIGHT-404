@@ -70,6 +70,17 @@ with sync_playwright() as pw:
  assert page.evaluate('qaPortal().depth')>p['depth']
  assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"depth")')
  print('PASS: depth keyboard collision, gamepad vertical movement, touch and unchanged save schema')
+ # The visible prompt and actual input use the same standing-position test.
+ page.evaluate("qaDepthRoom('radio',300)")
+ advance()
+ assert 'Receptor marítimo' not in page.locator('#prompt').inner_text()
+ page.keyboard.press('e');advance()
+ assert 'Acércate' in page.locator('#toast').inner_text()
+ key('w',True);advance(650);key('w',False);advance()
+ assert 'Receptor marítimo' in page.locator('#prompt').inner_text()
+ page.keyboard.press('e');advance()
+ assert 'corriente' in page.locator('#toast').inner_text()
+ print('PASS: depth-aware prompt, out-of-reach rejection and real interaction input')
  assert not errors,errors
  print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
  browser.close()
