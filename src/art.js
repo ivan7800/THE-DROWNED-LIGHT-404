@@ -149,7 +149,7 @@ function rebornInterior(id){
 }
 export function rebornIllustration(id){
  if(!REBORN_ROOMS.includes(id))return null;
- const scenery=id==='dock'||id==='path'?rebornCoast(id==='path'):['hall','store','radio'].includes(id)?rebornInterior(id):rebornNewScene(id);
+ const scenery=id==='dock'||id==='path'?rebornCoast(id==='path'):['hall','store','radio'].includes(id)?rebornInterior(id):REBORN_ROOMS.indexOf(id)<19?rebornNewScene(id):rebornLateScene(id);
  return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">'+REBORN_DEFS+scenery+'<rect width="640" height="360" filter="url(#grain)" opacity=".075"/><rect width="640" height="360" fill="url(#vignette)"/></svg>';
 }
 const rebornImages=new Map();
@@ -157,16 +157,18 @@ export function rebornBackdrop(c,room,s,t,reduce){
  const id=s.room;
  if(!REBORN_ROOMS.includes(id)||typeof Image==='undefined'||typeof c.drawImage!=='function')return false;
  if(!rebornImages.has(id)){
+  if(rebornImages.size>=12){const oldest=rebornImages.keys().next().value;rebornImages.delete(oldest);RAS.delete(oldest);}
   const image=new Image();
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rebornIllustration(id));
   rebornImages.set(id,image);
  }
  const image=rebornImages.get(id);
+ rebornImages.delete(id);rebornImages.set(id,image);
  if(!image.complete||!image.naturalWidth)return false;
  c.drawImage(rebornRaster(id,image),0,0,640,360);
  if(id==='store') {rect(c,447,202,6,6,s.powered?'#a1e4ae':'#c15e4e');if(s.powered)glow(c,450,205,20,'#9bdbb64d');}
  if(id==='radio'&&s.powered){glow(c,305,181,38,'#b9d1a74a');rect(c,272,185,65,1,'#b2d8ab');}if(id==='radio'&&s.ghost?.decision==='reply'&&!s.ghost.finished){glow(c,300,160,50,'#bd715a39');for(let j=0;j<3;j++)rect(c,283+j*15,152,5,3,'#cf796c');}
- rebornSceneEffects(c,id,s,t,reduce);
+ rebornSceneEffects(c,id,s,t,reduce);rebornLateEffects(c,room,s,t,reduce);
  if(id==='dock'||id==='path'){
   if(s.lit)glow(c,id==='dock'?545:537,id==='dock'?136:90,66,'#eed3a342');
   if(!reduce){for(let j=0;j<40;j++){let x=(j*97+t*75)%690-25,y=(j*59+t*190)%273;rect(c,x,y,1,7,'#c3d5d52d');}for(let j=0;j<18;j++){let x=(j*71+t*7)%640,y=194+j%6*7;rect(c,x,y,15+j%3*8,1,'#b4d3cc36');}}
@@ -199,7 +201,7 @@ function rebornActor(c,s,t,facing,moving,reduce){
  c.restore();return true;
 }
 
-export const REBORN_ROOMS=Object.freeze(['dock','path','hall','store','radio','lamp','bedroom','kitchen','cellar','village','chapel','house','harbor','warehouse','forest','watch','tidal','cave','ruin']);
+export const REBORN_ROOMS=Object.freeze(['dock','path','hall','store','radio','lamp','bedroom','kitchen','cellar','village','chapel','house','harbor','warehouse','forest','watch','tidal','cave','ruin','crypt','cistern','refuge','archive','gallery','choir','observatory','sanctuary','landing','customs','quarantine','wreck','school','classroom','attic','signalhut','cliff','signalvault','workshop','darkroom','memorial']);
 const RAS=new Map();
 // One-time raster treatment: bounded palette steps, ordered dithering and
 // small seeded variation. No CPU pixel loop during subsequent frames.
@@ -293,4 +295,99 @@ function rebornSceneEffects(c,id,s,t,reduce){
  if(id==='ruin')glow(c,320,170,135,'#8ebf9a44');
  if(['village','harbor','forest','watch','tidal'].includes(id)&&!reduce&&s.island&&Math.floor(s.island.minutes/90)%4!==3)
   for(let j=0;j<54;j++)rect(c,(j*97+t*75)%690-25,(j*59+t*190)%273,1,7,'#c3d5d52d');
+}
+
+function rStoneVault(tint='#23434a'){
+ return RRect(0,0,640,360,'#14262e')+RRect(0,0,640,282,'url(#stone)')+RRepeat(4,i=>rArch(i*169-12,9,156,273))+RRect(0,0,640,282,tint+'44')+RPath('M0 282H640V360H0Z','#213437')+RRepeat(7,i=>RLine('M'+(i*100-20)+' 282l'+(i-3)*14+' 78','#14282e',2))+RRepeat(50,i=>RLine('M'+(i*73%640)+' '+(286+i*31%70)+'h'+(5+i%23),'#9db5a438'));
+}
+function rReliquary(x,y,w=42,h=65){
+ return RGroup(x,y,RPath('M0 0H'+w+'L'+(w-5)+' '+h+'H5Z','url(#stone)','#778d81')+RRect(6,-6,w-12,10,'url(#brass)','#252c2b')+RRect(w/2-5,13,10,19,'#9baf97','#526a65')+RLine('M'+w/2+' 17v11m-4 -5h8','#293d3b',2));
+}
+function rStatue(x,y,scale=1){
+ return RGroup(x,y,RPath('M-25 0L-18 -89Q-13 -110 0 -115Q13 -110 18 -89L25 0Z','url(#stone)','#13262d',2)+RPath('M-12 -91Q0 -105 12 -91L8 -68H-8Z','#62766f','#334d4a')+RRect(-8,-88,16,5,'#13282e',2)+RRect(-7,-77,14,3,'#172a30',1)+RRepeat(7,i=>RLine('M'+(-17+i*5)+' -64l'+(i%2?7:-4)+' 60','#8d9f8d44'))+RRect(-29,0,58,8,'url(#metal)','#162b2e'),scale);
+}
+function rPaper(x,y,w,h){
+ return RGroup(x,y,RPath('M0 2L'+(w-2)+' 0 '+w+' '+(h-5)+' '+(w-6)+' '+h+' 2 '+(h-1)+'Z','#ab9b76','#625a43')+RRepeat(5,i=>RLine('M4 '+(5+i*(h-9)/5)+'h'+(w-10-i%2*4),'#5f5e4d',.7)));
+}
+function rPortrait(x,y,w,h){
+ return RGroup(x,y,RRect(0,0,w,h,'url(#wood)','#181f22',2)+RRect(5,5,w-10,h-10,'#4e625d','#a18e6b')+REll(w/2,h*.33,w*.14,h*.17,'#9f9880')+RPath('M'+(w*.22)+' '+(h-6)+'L'+(w*.28)+' '+(h*.59)+'Q'+w/2+' '+(h*.43)+' '+(w*.72)+' '+(h*.59)+'L'+(w*.78)+' '+(h-6)+'Z','#293e3d')+RLine('M'+(w*.43)+' '+(h*.32)+'h'+(w*.14),'#384b44',2));
+}
+function rMachine(x,y,w=84){
+ return RGroup(x,y,RRect(0,0,w,64,'url(#metal)','#18292f',4)+RRect(6,7,w-12,17,'#132d32','#829386')+RRepeat(10,i=>RLine('M'+(10+i*(w-20)/9)+' 10v'+(i%3?5:10),'#8fb8aa'))+RRepeat(3,i=>RGroup(17+i*(w-34)/2,42,REll(0,0,8,8,'url(#brass)','#293b39')+RLine('M0 0l3 -4','#e0c799',1.5)))+RLine('M8 64v13h'+(w-16)+'v-13','#314842',3));
+}
+function rebornLateScene(id){
+ let o='';
+ if(['crypt','cistern','archive','gallery','choir','observatory','sanctuary','signalvault','memorial'].includes(id)){
+  o=rStoneVault(id==='archive'?'#524a35':id==='memorial'?'#344b51':'#23464e');
+  switch(id){
+   case 'crypt':
+    o+=RRepeat(5,i=>rStatue(110+i*104,231,.78))+RRepeat(3,i=>RGroup(34+i*207,213,RPath('M0 25L12 0H74L86 25V68H0Z','url(#stone)','#8a9380')+RLine('M13 18H73M14 37H72','#c0b59a44',2)+RLine('M43 40v18m-8 -11h16','#142b2e',2)))+rReliquary(515,215)+rebornLamp(130,100)+rebornLamp(410,100);break;
+   case 'cistern':
+    o+=RRect(0,205,640,77,'url(#sea)')+rArch(267,76,96,206)+RRepeat(8,i=>RGroup(i*88-5,0,RPath('M0 0H11L18 190H-7Z','url(#stone)','#243c43')+RLine('M5 10v150','#829d9444',2)))+RRepeat(26,i=>RLine('M'+(i*89%640)+' '+(210+i*19%65)+'h'+(20+i%19),'#92b7b055'))+rReliquary(449,212);break;
+   case 'archive':
+    o+=RRepeat(4,i=>rShelf(32+i*153,40,120,240))+rTable(81,222,102)+rPaper(108,207,37,29)+RGroup(430,208,REll(0,0,29,29,'url(#metal)','#b9ac86')+REll(0,0,19,19,'none','#d0b386')+RRepeat(5,i=>RLine('M0 0l'+Math.round(Math.cos(i*1.257)*26)+' '+Math.round(Math.sin(i*1.257)*26),'#9a8159',3)))+RLine('M430 180V50H590','#77877d',7);break;
+   case 'gallery':
+    o+=RRepeat(5,i=>RGroup(36+i*142,0,RPath('M0 282V34L15 0H33L47 34V282Z','url(#stone)','#688781')+RLine('M12 30v230','#a4b9a64a',2)))+RRect(145,220,350,62,'#142e38')+RRepeat(19,i=>RLine('M'+(150+i*67%340)+' '+(227+i*17%48)+'h'+(15+i%13),'#71969c55'))+rReliquary(529,216)+rebornLamp(80,169)+rebornLamp(559,169);break;
+   case 'choir':
+    o+=RRepeat(8,i=>rStatue(43+i*79,264,1.35))+rReliquary(530,208)+rebornLamp(19,100)+rebornLamp(620,100);break;
+   case 'observatory':
+    o+=REll(320,135,118,118,'#182f39','#78948f')+REll(320,135,102,102,'none','#adbd9c')+RRepeat(36,i=>{let a=i*Math.PI/18;return RLine('M'+(320+Math.cos(a)*102)+' '+(135+Math.sin(a)*102)+'L'+(320+Math.cos(a)*110)+' '+(135+Math.sin(a)*110),'#acc8ad')})+RPath('M320 49L388 135 320 226 252 135Z','#426b73','#91beb2',3)+RPath('M320 49V226L252 135Z','#a0c4ad','#527d77')+RPath('M320 49L388 135 320 135Z','#d4e4bc','#7ea59e')+REll(320,135,145,145,'url(#amber)')+rMachine(465,205,85);break;
+   case 'sanctuary':
+    o+=rArch(176,0,288,282)+rArch(197,18,246,264)+rArch(222,34,196,248)+RRepeat(4,i=>RRect(250-i*10,258+i*6,140+i*20,6,'url(#metal)','#526f66'))+RPath('M278 258L292 113 320 52 348 113 362 258Z','#416761','#a6bda1',3)+RPath('M307 249V112L320 89 333 112V249Z','#bad0ad','#6f9487')+RRepeat(12,i=>RLine('M309 '+(124+i*10)+'l11 -4 11 4M320 '+(120+i*10)+'v8','#2f6665',2))+RRepeat(4,i=>rStatue(60+i*174,248,.58));break;
+   case 'signalvault':
+    o+=RRepeat(4,i=>rShelf(30+i*151,68,106,210))+rMachine(267,183,106)+RRepeat(6,i=>RLine('M'+(269+i*18)+' 183V33H'+(70+i*96),'#87977b',2))+REll(320,140,100,100,'url(#amber)');break;
+   case 'memorial':
+    o+=RRepeat(6,i=>rPortrait(22+i*101,43,76,98))+RPath('M251 282L278 125 320 65 362 125 389 282Z','url(#stone)','#97ae9e',2)+RRepeat(11,i=>RLine('M292 '+(131+i*10)+'h56','#b2c4ac',1.5))+RRepeat(5,i=>rPaper(276+i*20,256-i%2*8,18,25));break;
+  }
+ }else if(['landing','wreck','cliff'].includes(id)){
+  o=rOutside();
+  if(id==='landing')o+=RPath('M38 258L65 233 182 233 211 253 171 279 72 279Z','url(#wood)','#17262e',3)+RLine('M115 235V142M115 150L166 231H115Z','#7e9284',2)+RPath('M118 152L118 225 160 225Z','#a6a891','#263e40')+RGroup(505,282,rebornTower(),.65)+rReliquary(480,224);
+  else if(id==='wreck')o+=RPath('M83 220L144 237 490 230 551 196 516 276 187 282Z','url(#wood)','#14262c',3)+RRepeat(13,i=>RLine('M'+(152+i*25)+' 241l'+(i%3-1)*12+' 38','#b49a7355',2))+RLine('M302 238V47M302 61L420 194M302 61L183 215','#6d7160',5)+RPath('M307 70L319 166 410 190 365 152 355 122Z','#7c8e8555','#9dada055')+rPaper(307,251,26,25);
+  else o+=RPath('M0 282L0 173 56 140 128 155 204 181 287 168 363 180 439 140 514 153 640 111V360H0Z','url(#stone)','#20353b',2)+RRepeat(21,i=>RLine('M'+(i*31)+' '+(184+i*19%66)+'l25 -13 10 20','#9caa9155'))+RPath('M0 270L145 258 306 271 453 254 640 265V360H0Z','#5d6658','#293c3d')+RGroup(320,72,REll(0,0,34,20,'url(#metal)','#172a2c')+REll(0,0,10,7,'#6d8d85','#aab8a0')+RLine('M0 -20v-24','#5e726c',4));
+ }else{
+  o=rWall()+rebornLamp(45,74)+rebornLamp(593,74);
+  switch(id){
+   case 'refuge':
+    o+=rShelf(42,94,105,188)+rTable(188,220,105)+RRect(475,76,96,154,'url(#wood)','#a79673',9)+RRect(484,85,78,136,'url(#sky)','#607b77',6)+RLine('M490 93l59 60m-58 -27 36 40','#c3d2c344')+RRect(182,185,92,28,'#a2967c')+RRepeat(7,i=>RLine('M189 '+(189+i*3)+'h72','#68644e'));break;
+   case 'customs':
+    o+=rebornWindow(64,46,99,110)+rShelf(450,56,128,226)+RRect(96,210,310,72,'url(#wood)','#302c29')+RRect(87,204,328,9,'url(#brass)')+RRepeat(4,i=>rPaper(122+i*61,184-i%2*5,35,28))+rMachine(360,142,58)+RRect(226,68,150,52,'url(#wood)','#a98b63')+RRect(233,75,136,38,'#b1a17f')+RRepeat(6,i=>RLine('M241 '+(79+i*5)+'h119','#655d4a'));break;
+   case 'quarantine':
+    o+=RRepeat(2,i=>RGroup(70+i*315,216,RRect(0,0,189,12,'#8e9b91','#2f4544',4)+RRect(5,12,9,54,'url(#metal)')+RRect(175,12,9,54,'url(#metal)')+RRect(13,-6,42,15,'#bbbca5','#72857a',4)+RRect(55,-7,122,16,'#788d81','#344d4a',4)))+RRepeat(3,i=>RLine('M'+(108+i*190)+' 25v159','#6d857e',2))+RRepeat(2,i=>RPath('M'+(186+i*220)+' 35q22 26 44 0V196q-22 -13 -44 0Z','#a7b3a36b','#435b56'))+rMachine(279,172,75);break;
+   case 'school':
+    o+=rebornWindow(61,56,92,112)+RRect(193,62,254,96,'url(#wood)','#262c29')+RRect(201,70,238,80,'#394d42')+RRepeat(9,i=>RLine('M'+(217+i*23)+' '+(89+i%3*13)+'l5 8 8 -5','#b4c4ae',1.5))+rTable(162,226,104)+rTable(370,226,100)+rShelf(524,106,76,176);break;
+   case 'classroom':
+    o+=RRect(178,60,284,100,'url(#wood)','#25352d')+RRect(186,68,268,84,'#304b40')+RRepeat(9,i=>RLine('M'+(201+i*26)+' 94l9 15 11 -9','#acba9b',2))+RRepeat(3,i=>rTable(63+i*207,243,99))+RRepeat(3,i=>rPortrait(118+i*202,28,40,48));break;
+   case 'attic':
+    o+=RPath('M0 116L320 2 640 116V282H0Z','url(#plank)','#1c2528')+RLine('M0 116L320 2 640 116M155 61V282M485 61V282','#625644',12)+RRepeat(5,i=>RGroup(28+i*121,221,RRect(0,0,94,61,'url(#wood)','#1e2827')+RRect(0,5,94,8,'url(#metal)')+RRect(41,22,12,16,'url(#brass)')))+RRepeat(5,i=>rPaper(282+i*14,186+i%2*12,32,49));break;
+   case 'signalhut':
+    o+=rebornWindow(46,45,115,126)+rTable(174,217,180)+rMachine(212,154,108)+RLine('M265 154V100H570V20','#7d9283',3)+RRepeat(5,i=>RRect(437+i*25,124,18,90,'url(#metal)','#26352f'))+rPaper(387,217,28,32);break;
+   case 'workshop':
+    o+=rShelf(39,70,126,212)+rTable(213,215,147)+RGroup(270,167,RRect(-28,-20,56,45,'url(#wood)','#232b2c',4)+REll(25,2,15,17,'url(#metal)','#232b2c')+REll(25,2,8,9,'#122c34','#889b94')+RLine('M0 25L-25 48M0 25V48M0 25L25 48','#a09274',3))+RRepeat(6,i=>RLine('M'+(445+i*24)+' 83v70','#9f9275',3))+rPortrait(467,174,79,71);break;
+   case 'darkroom':
+    o+=RRect(0,0,640,282,'#682c3b66')+RRepeat(2,i=>REll(125+i*390,77,102,80,'#a53b4a30'))+RLine('M30 98H610','#b39781',2)+RRepeat(6,i=>RGroup(59+i*97,98,RRect(-10,-5,20,7,'#5f4b39')+rPortrait(-23,4,46,58)))+rTable(115,228,173)+rTable(372,228,173)+RRepeat(3,i=>RRect(131+i*49,210,44,16,'url(#metal)','#293c38',3))+RRect(402,183,36,45,'url(#metal)','#2b3230',2);break;
+  }
+ }
+ return o;
+}
+function rebornLateEffects(c,room,s,t,reduce){
+ const id=s.room,tm=reduce?0:t,f=s.finale;
+ if(id==='cistern'||id==='gallery'||id==='landing'||id==='wreck')
+  for(let j=0;j<20;j++)rect(c,(j*83+tm*10)%640,228+j%8*6,10+j%4*7,1,'#93b7b43b');
+ if(id==='gallery'&&f?.stage===1&&f.phase>=6){
+  rect(c,145,219,350,63,'#753647c9');for(let j=0;j<18;j++)rect(c,150+(j*31+tm*28)%340,225+j%6*9,19,2,'#eea1a1');rect(c,0,30,640,6,'#a44f59');
+ }
+ if(id==='choir'&&f?.stage===2&&f.phase>=6){
+  for(let x=43;x<640;x+=79){rect(c,x-10,153,20,14,'#110f1b');glow(c,x,165,44,'#c45b7955');}
+  rect(c,0,30,640,6,'#a44f59');
+ }
+ if(id==='observatory')glow(c,320,135,118,'#96d0c74a');
+ if(id==='sanctuary')glow(c,320,154,142,'#86d8c858');
+ const h=room.hazard,d=s.directorEncounter;
+ if(h&&d){
+  const danger=d.phase>=({surge:7,echo:6,watcher:8}[h]);
+  if(h==='surge'){rect(c,145,250,350,39,danger?'#773e54':'#274c59');for(let j=0;j<15;j++)rect(c,150+(j*27+tm*25)%340,253+j%4*8,18,2,danger?'#e7a1a1':'#719f9f');}
+  if(h==='echo')for(let x=90;x<640;x+=110){poly(c,[[x-18,238],[x-14,135],[x,110],[x+14,135],[x+18,238]],'#19252c');rect(c,x-7,145,14,danger?17:2,danger?'#a56b76':'#465456');}
+  if(h==='watcher'){let x=100+Math.max(0,d.phase-8)*88;rect(c,312,65,16,6,danger?'#d78479':'#758d8f');if(danger)poly(c,[[320,78],[x,289],[x+100,289]],'#d77b6c66');}
+  if(danger){rect(c,0,30,640,8,'#a24e55');glow(c,320,60,90,'#ac445c55');}else rect(c,0,30,640,4,'#86b6a4');
+ }
 }
