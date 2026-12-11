@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.set_content(html);page.add_style_tag(content=(root/'style.css').read_text())
  page.evaluate("""()=>{let data=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}});let cb,t=0;Object.defineProperty(performance,'now',{value:()=>t});window.requestAnimationFrame=f=>{cb=f;return 1};window.advance=(ms=50)=>{for(let i=0;i<Math.ceil(ms/50);i++){t+=50;let f=cb;cb=null;if(f)f(t);}};window.pad={index:1,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});}""")
- page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaGesture=()=>gesture?{...gesture}:null;window.qaPortal=()=>({room:s.room,x:s.x,depth:depthOffset,travel:travel?.item??null,visual:travel?.visual??null});window.qaDepthRoom=(id,x)=>{clearMovement();s=NEW();s.room=id;s.x=x;depthOffset=0;reduce=false;sceneTravelReady=()=>true;play();};window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
+ page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaThreat=(stage,room,lantern,awareness)=>{clearMovement();s=NEW();s.room=room;s.x=400;s.presence={stage,entityX:440,awareness,lantern,finished:false,failed:false,hidden:false,clarity:100};mode='play';updatePresenceFeedback();};window.qaThreatHide=()=>{mode='modal';updatePresenceFeedback();};window.qaGesture=()=>gesture?{...gesture}:null;window.qaPortal=()=>({room:s.room,x:s.x,depth:depthOffset,travel:travel?.item??null,visual:travel?.visual??null});window.qaDepthRoom=(id,x)=>{clearMovement();s=NEW();s.room=id;s.x=x;depthOffset=0;reduce=false;sceneTravelReady=()=>true;play();};window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
  def advance(ms=50):page.evaluate('(n)=>advance(n)',ms)
  def state():return page.evaluate('qaMotion()')
  def key(k,down): (page.keyboard.down if down else page.keyboard.up)(k)
@@ -100,6 +100,16 @@ with sync_playwright() as pw:
  assert page.evaluate('qaGesture()') is None
  assert 'oil' in __import__('json').loads(page.evaluate('qaSave()'))['state']['items']
  print('PASS: pickup gesture defers commit, pause cancels, replay completes and save remains compatible')
+ # Readout is updated through the actual UI controller and disappears on pause.
+ page.evaluate("qaThreat(1,'crypt',true,0)")
+ assert page.locator('#presence-feedback').get_attribute('data-state')=='repelled'
+ assert 'repele' in page.locator('#presence-feedback').inner_text()
+ page.evaluate("qaThreat(3,'refuge',true,0)")
+ assert page.locator('#presence-feedback').get_attribute('data-state')=='contact'
+ assert 'PELIGRO INMEDIATO' in page.locator('#presence-feedback').inner_text()
+ page.evaluate('qaThreatHide()')
+ assert page.locator('#presence-feedback').is_hidden()
+ print('PASS: contextual encounter threat HUD and pause visibility')
  assert not errors,errors
  print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
  browser.close()
