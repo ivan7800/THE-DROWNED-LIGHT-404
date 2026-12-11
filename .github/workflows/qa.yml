@@ -25,6 +25,7 @@ jobs:
       - run: python tests/browser.py
       - run: python tests/browser_reborn.py
       - run: python tests/browser_immersion.py
+      - run: python tests/browser_pixel.py
       - uses: actions/upload-artifact@v4
         with:
           name: rc4-render-captures
