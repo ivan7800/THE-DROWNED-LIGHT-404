@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.set_content(html);page.add_style_tag(content=(root/'style.css').read_text())
  page.evaluate("""()=>{let data=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}});let cb,t=0;window.requestAnimationFrame=f=>{cb=f;return 1};window.advance=(ms=50)=>{for(let i=0;i<Math.ceil(ms/50);i++){t+=50;let f=cb;cb=null;if(f)f(t);}};window.pad={index:1,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});}""")
- page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaPortal=()=>({room:s.room,x:s.x,travel:travel?.item??null,visual:travel?.visual??null});window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
+ page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaPortal=()=>({room:s.room,x:s.x,depth:depthOffset,travel:travel?.item??null,visual:travel?.visual??null});window.qaDepthRoom=(id,x)=>{clearMovement();s=NEW();s.room=id;s.x=x;depthOffset=0;reduce=false;sceneTravelReady=()=>true;play();};window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
  def advance(ms=50):page.evaluate('(n)=>advance(n)',ms)
  def state():return page.evaluate('qaMotion()')
  def key(k,down): (page.keyboard.down if down else page.keyboard.up)(k)
@@ -53,6 +53,23 @@ with sync_playwright() as pw:
  assert page.evaluate('qaPortal().room==="hall" && Math.abs(qaPortal().x-480)<30')
  assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"travel")')
  print('PASS: staircase traversal, cancel on pause, arrival, return at stair and unchanged save schema')
+ # Three painted rooms support manual depth, with keyboard, pad and touch.
+ page.evaluate("qaDepthRoom('radio',300)")
+ key('w',True);advance(2000);key('w',False);advance()
+ p=page.evaluate('qaPortal()');assert -81<=p['depth']<=-75,p
+ key('s',True);advance(500);key('s',False);advance()
+ assert page.evaluate('qaPortal().depth')>p['depth']
+ page.evaluate("qaDepthRoom('hall',180)")
+ page.evaluate('pad.connected=true;pad.axes[0]=0;pad.axes[1]=-1;pad.buttons[6].pressed=false;pad.buttons[7].pressed=false;advance(300)')
+ assert page.evaluate('qaPortal().depth')< -10
+ page.evaluate('pad.connected=false;advance(100)')
+ p=page.evaluate('qaPortal()')
+ page.locator('[data-hold=down]').dispatch_event('pointerdown',{'pointerId':16,'pointerType':'touch'})
+ advance(300)
+ page.locator('[data-hold=down]').dispatch_event('pointercancel',{'pointerId':16,'pointerType':'touch'})
+ assert page.evaluate('qaPortal().depth')>p['depth']
+ assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"depth")')
+ print('PASS: depth keyboard collision, gamepad vertical movement, touch and unchanged save schema')
  assert not errors,errors
  print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
  browser.close()
