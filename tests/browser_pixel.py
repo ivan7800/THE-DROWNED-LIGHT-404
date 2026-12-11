@@ -66,6 +66,14 @@ try:
    point=page.evaluate('n=>qaStairFrame(n)',n)
    assert 100<point['y']<=310,point
    page.locator('#pixel-qa').screenshot(path=str(out/('stairs-frame-'+str(n)+'.png')))
+  # Full game renderer in the new depth corridor, including obstacle masks.
+  page.evaluate("""()=>{window.qaDepthFrame=(id,x,d)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=x;s.lit=true;s.powered=true;const moved=a.stepSceneDepth(id,x,0,0,d);s.x=moved.x;const g=document.querySelector('#pixel-qa').getContext('2d');a.render(g,w.ROOMS[id],s,0,1,false,true,{gait:'idle',phase:0,depth:moved.depth});return {foot:a.sceneFoot(id,s.x,moved.depth),blocked:moved.blocked};};}""")
+  for id,x,d in [('hall',285,-80),('radio',300,-120),('radio',480,-100),('store',145,-100),('store',420,-70)]:
+   state=page.evaluate('([id,x,d])=>qaDepthFrame(id,x,d)',[id,x,d])
+   assert state['foot']['y']<=356,state
+   if id=='radio' or id=='store' and x==145: assert state['blocked'],state
+   page.locator('#pixel-qa').screenshot(path=str(out/('depth-'+id+'-'+str(x)+'.png')))
+  print('PASS: five full-render depth and obstacle capture cases')
   print('PASS: calibrated path, actor alpha contact bounds, five hall guide anchors, full-render geometry captures')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
