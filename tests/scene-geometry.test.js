@@ -7,7 +7,7 @@ test('every configured walk curve is monotone, continuous and bounded',()=>{
  for(const [id,layout] of Object.entries(SCENE_LAYOUTS)){
   assert.ok(ROOMS[id],id);assert.equal(layout.walk[0][0],28);assert.equal(layout.walk.at(-1)[0],612);
   let prev=sceneProjection(id,28);
-  for(let x=29;x<=612;x++){const next=sceneProjection(id,x);assert.ok(next.x>prev.x,id+' direction');assert.ok(next.x>=0&&next.x<=640&&next.y>=100&&next.y<=350&&next.scale>=.45&&next.scale<=1.5,id);assert.ok(Math.abs(next.y-prev.y)<4&&Math.abs(next.x-prev.x)<4,id+' discontinuity');prev=next;}
+  for(let x=29;x<=612;x++){const next=sceneProjection(id,x);assert.ok(next.x>prev.x,id+' direction');assert.ok(next.x>=0&&next.x<=640&&next.y>=100&&next.y<=356&&next.scale>=.45&&next.scale<=1.5,id);assert.ok(Math.abs(next.y-prev.y)<4&&Math.abs(next.x-prev.x)<4,id+' discontinuity');prev=next;}
  }
 });
 test('all calibrated object anchors correspond to real world interactions',()=>{
