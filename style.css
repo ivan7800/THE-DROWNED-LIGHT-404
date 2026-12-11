@@ -67,3 +67,5 @@ body.reduce-motion .master-prologue .panel{animation:none}
 #radio-signal-label{font-size:.8rem;letter-spacing:.08em;color:#e3c991}
 .bell-sequence{display:flex;gap:6px;justify-content:center;margin:10px 0}
 .bell-sequence span{display:grid;place-items:center;min-width:55px;min-height:44px;padding:4px;border:1px solid #807050;background:#26312e;color:#e3c991;font-weight:600}
+
+.machinery-console{display:grid;gap:8px;padding:12px;border:1px solid #827253;border-radius:6px;background:linear-gradient(145deg,#28312e,#142128)}#machinery-steps{display:grid;gap:5px;text-align:left;color:#e3c991;font-size:.88rem}#machinery-progress{width:100%;accent-color:#bca16f}#machinery-error{margin:0;color:#ffcfb1}#machinery-commit:disabled{opacity:.5}
