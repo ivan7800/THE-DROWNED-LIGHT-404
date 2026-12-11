@@ -27,3 +27,12 @@ test('only actual hall portal progress opens a known door, with no save mutation
  assert.ok(livingFrame(s,0,false,{id:'bedDoor',progress:.2}).door.open>0);
  assert.equal(encodeSave(s),raw);
 });
+
+test('hall lantern modulation remains bounded and has distinct bright and dim samples',()=>{
+ const s=NEW();s.room='hall';
+ const values=Array.from({length:120},(_,i)=>livingFrame(s,i/12).light);
+ assert.ok(Math.min(...values)>=.44-1e-9);
+ assert.ok(Math.max(...values)<=1+1e-9);
+ assert.ok(Math.max(...values)-Math.min(...values)>.3);
+ assert.notEqual(livingFrame(s,.2).light,livingFrame(s,1.3).light);
+});
