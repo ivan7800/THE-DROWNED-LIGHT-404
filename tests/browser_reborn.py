@@ -20,9 +20,11 @@ with sync_playwright() as pw:
       render(ctx,ROOMS[id],s,(frame+.25)/12,1,true,false);
       return ready;
     };
+    window.rc4StateFrame=(id,change)=>{let s=NEW();s.room=id;s.powered=false;s.lit=change;s.island={minutes:change?180:0,beacon:change,crate:change};s.x=55;render(ctx,ROOMS[id],s,0,1,false,true);return canvas.toDataURL();};
+    window.rc4Raster=()=>[...RAS.values()].filter(x=>x instanceof HTMLCanvasElement).length;
     window.rc4Images=()=>({scenes:[...rebornImages.values()].map(i=>[i.complete,i.naturalWidth]),actor:[...rebornActorImages.values()].map(i=>[i.complete,i.naturalWidth])});
     })();""")
-    for id in ['dock','path','hall','store','radio']:
+    for id in ['dock','path','hall','store','radio','lamp','bedroom','kitchen','cellar','village','chapel','house','harbor','warehouse','forest','watch','tidal','cave','ruin']:
         page.evaluate('(id)=>rc4Draw(id)',id)
         page.wait_for_function('(id)=>rc4Draw(id)',arg=id,timeout=10000)
         page.wait_for_function('()=>rc4Images().actor.every(x=>x[0]&&x[1]>0)',timeout=10000)
@@ -32,6 +34,9 @@ with sync_playwright() as pw:
         page.evaluate('(f)=>rc4Draw("dock",f)',frame)
     page.wait_for_function('()=>rc4Images().actor.length===12&&rc4Images().actor.every(x=>x[0]&&x[1]>0)',timeout=10000)
     assert page.evaluate('rc4Images().scenes.every(x=>x[0]&&x[1]===640)')
+    assert page.evaluate('rc4Raster()')==19
+    for id in ['lamp','watch','tidal','warehouse']:
+        assert page.evaluate('(id)=>rc4StateFrame(id,false)!==rc4StateFrame(id,true)',id),id
     assert not errors,errors
-    print('PASS: five decoded scene assets, twelve decoded actor frames, canvas render, no page errors')
+    print('PASS: nineteen decoded raster scenes and four state-dependent visual checks, twelve decoded actor frames, canvas render, no page errors')
     browser.close()
