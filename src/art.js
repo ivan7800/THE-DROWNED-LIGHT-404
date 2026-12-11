@@ -556,6 +556,7 @@ export function sceneWalkable(room,x,y){
  return !l.solids.some(([a,b,c,d])=>x>a-r&&x<c+r&&y>b-r&&y<d+r);
 }
 export function stepSceneDepth(room,x,depth,dx,dy){
+ x=Number.isFinite(x)?x:28;dx=Number.isFinite(dx)?Math.max(-640,Math.min(640,dx)):0;dy=Number.isFinite(dy)?Math.max(-360,Math.min(360,dy)):0;
  const l=DEPTH_LAYOUTS[room];if(!l)return {x:x+dx,depth:0,blocked:false};
  const start=sceneFoot(room,x,depth);let px=x,y=start.y,blocked=false;
  // Substeps prevent sprint tunnelling; resolve the two axes separately.
