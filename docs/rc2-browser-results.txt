@@ -1,0 +1,44 @@
+RC2: embedded tests, controlled storage/time
+Initial embedded launch failed: missing Playwright Chromium; rerun with CHROMIUM_PATH=/usr/bin/chromium passed.
+=== embedded ===
+PASS: introduction, movement, radio, start guard
+PASS: new rooms, cloth, lens
+PASS: surge, repair, relight
+PASS: second radio, reserve fuel, rest, reflection
+PASS: in-memory save/continue and dawn
+PASS: restart, screenshot, no uncaught page errors
+=== island ===
+PASS: dawn transition, doors, clues, puzzles and incorrect answer
+PASS: map, high tide, waiting, cave, ending and in-memory reload; no page errors
+=== ghost ===
+PASS: dawn transition, doors, clues, puzzles and incorrect answer
+PASS: map, high tide, waiting, cave, ending and in-memory reload; no page errors
+PASS: chapter IV movement, clues, radio, dial, Morse, wrong answers, reply, finale and in-memory reload; no page errors
+=== presence ===
+PASS: dawn transition, doors, clues, puzzles and incorrect answer
+PASS: map, high tide, waiting, cave, ending and in-memory reload; no page errors
+PASS: chapter IV movement, clues, radio, dial, Morse, wrong answers, reply, finale and in-memory reload; no page errors
+PASS: chapter V, lantern, keyboard movement, three seals, mirror finale and in-memory reload; no page errors
+=== finale ===
+PASS: dawn transition, doors, clues, puzzles and incorrect answer
+PASS: map, high tide, waiting, cave, ending and in-memory reload; no page errors
+PASS: chapter IV movement, clues, radio, dial, Morse, wrong answers, reply, finale and in-memory reload; no page errors
+PASS: chapter V, lantern, keyboard movement, three seals, mirror finale and in-memory reload; no page errors
+PASS: chapters VI–VII, keyboard transitions, both timed encounters, puzzle errors, four endings, credits and simulated reload; no page errors
+=== director ===
+PASS: dawn transition, doors, clues, puzzles and incorrect answer
+PASS: map, high tide, waiting, cave, ending and in-memory reload; no page errors
+PASS: all four optional expeditions, UI puzzle choices, keyboard room transitions, map, active hazard and four rewards; no page errors
+=== cinematic ===
+PASS: five profile mappings, AudioContext graph, mute, reduced-motion option, 390px layout, no page errors
+=== release ===
+PASS: export, invalid import, cancellation, confirmation
+PASS: backup, settings, keyboard Escape and pad B
+PASS: second gamepad slot, map, journal, pause
+PASS: simulated stick and touch cancellation
+PASS: narrow and landscape layout, no page errors
+=== polish ===
+PASS: tutorial marker, real keyboard movement, translated document, next exit
+PASS: persistent guide and music preferences, twelve motifs defined
+PASS: mobile layout, no page errors
+HTTP test blocked: Page.goto net::ERR_BLOCKED_BY_ADMINISTRATOR.

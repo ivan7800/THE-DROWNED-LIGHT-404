@@ -1,0 +1,11 @@
+# Roadmap
+- v0.1 FOUNDATION: introducción y estructura ejecutable.
+- v0.2 THE LIGHTHOUSE: nueve escenarios, primera guardia, mantenimiento, reloj, recuperación y misterio. Implementado; prueba HTTP real pendiente.
+- v0.3 THE ISLAND: exteriores, rutas de costa, mareas y clima con consecuencias jugables; mapa interactivo y progresión hasta el umbral. Implementado; validación Chromium controlada, HTTP pendiente.
+- v0.4 GHOST FREQUENCIES: tres telegramas, sintonización, Morse, decisión persistente y final de capítulo. Implementado; pruebas de navegador controladas, HTTP pendiente.
+- v0.5 THE PRESENCE: tres encuentros, farol, ocultación, percepción, tres salas y cierre de capítulo V. Implementado; pruebas de navegador controladas, HTTP pendiente.
+- v0.6 THE LAST NIGHT: siete capítulos y cuatro finales alcanzables, 28 escenarios, 46 entradas de diario definidas. Implementado dentro del alcance alfa; pruebas de interfaz controladas, duración real, contenido completo objetivo y publicación pendientes.
+- v0.7 CINEMATIC EDITION: tratamiento visual procedural, animación, interfaz y cinco perfiles de ambiente sintetizado. Implementado parcialmente respecto al objetivo artístico; música completa, pulido manual y contenido restante pendientes.
+- v0.8 DIRECTOR'S CUT: 12 salas y cuatro expedientes opcionales, tres amenazas ambientales, cuatro motivos musicales. Implementado; 114 pruebas Node y pruebas Chromium controladas. Duración, arte premium, audio completo y verificación real pendientes.
+- v0.9 RELEASE CANDIDATE: pruebas reales, rendimiento, accesibilidad, distribución.
+- v1.0 GOLD solo con criterios de aceptación demostrados.

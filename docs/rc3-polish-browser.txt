@@ -1,0 +1,3 @@
+PASS: tutorial marker, real keyboard movement, translated document, next exit
+PASS: persistent guide and music preferences, twelve motifs defined
+PASS: mobile layout, no page errors

@@ -1,0 +1,788 @@
+
+> the-drowned-light-404@0.9.1-rc.2 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: all manifest assets present
+ok 1 - all manifest assets present
+  ---
+  duration_ms: 1.483853
+  type: 'test'
+  ...
+# Subtest: all precache files present
+ok 2 - all precache files present
+  ---
+  duration_ms: 0.870995
+  type: 'test'
+  ...
+# Subtest: HTML required IDs unique and entry files exist
+ok 3 - HTML required IDs unique and entry files exist
+  ---
+  duration_ms: 2.347882
+  type: 'test'
+  ...
+# Subtest: cinematic renderer does not mutate progression in any room
+ok 4 - cinematic renderer does not mutate progression in any room
+  ---
+  duration_ms: 85.745086
+  type: 'test'
+  ...
+# Subtest: sanctuary art is stable with reduced motion
+ok 5 - sanctuary art is stable with reduced motion
+  ---
+  duration_ms: 20.112729
+  type: 'test'
+  ...
+# Subtest: coastal animation changes draw commands over time
+ok 6 - coastal animation changes draw commands over time
+  ---
+  duration_ms: 1.543382
+  type: 'test'
+  ...
+# Subtest: actor has differentiated movement frames
+ok 7 - actor has differentiated movement frames
+  ---
+  duration_ms: 4.43976
+  type: 'test'
+  ...
+# Subtest: 40 rooms, twelve optional rooms locked until chapter IV
+ok 8 - 40 rooms, twelve optional rooms locked until chapter IV
+  ---
+  duration_ms: 3.60316
+  type: 'test'
+  ...
+# Subtest: complete and persist expedition customs
+ok 9 - complete and persist expedition customs
+  ---
+  duration_ms: 1.114046
+  type: 'test'
+  ...
+# Subtest: complete and persist expedition school
+ok 10 - complete and persist expedition school
+  ---
+  duration_ms: 0.500052
+  type: 'test'
+  ...
+# Subtest: complete and persist expedition signalhut
+ok 11 - complete and persist expedition signalhut
+  ---
+  duration_ms: 0.303447
+  type: 'test'
+  ...
+# Subtest: complete and persist expedition workshop
+ok 12 - complete and persist expedition workshop
+  ---
+  duration_ms: 0.269365
+  type: 'test'
+  ...
+# Subtest: surge damages center, safe ends protected, failure recovers at entrance
+ok 13 - surge damages center, safe ends protected, failure recovers at entrance
+  ---
+  duration_ms: 0.648776
+  type: 'test'
+  ...
+# Subtest: echo damages moving player only; active hazard blocks puzzle
+ok 14 - echo damages moving player only; active hazard blocks puzzle
+  ---
+  duration_ms: 1.636663
+  type: 'test'
+  ...
+# Subtest: watcher has moving danger band
+ok 15 - watcher has moving danger band
+  ---
+  duration_ms: 0.659221
+  type: 'test'
+  ...
+# Subtest: forged reward and invalid encounter saves rejected
+ok 16 - forged reward and invalid encounter saves rejected
+  ---
+  duration_ms: 0.437708
+  type: 'test'
+  ...
+# Subtest: all expeditions coexist and do not alter main ghost state
+ok 17 - all expeditions coexist and do not alter main ghost state
+  ---
+  duration_ms: 0.75777
+  type: 'test'
+  ...
+# Subtest: finale requires completed presence and old saves remain valid
+ok 18 - finale requires completed presence and old saves remain valid
+  ---
+  duration_ms: 5.153233
+  type: 'test'
+  ...
+# Subtest: gates reject premature rooms and puzzles
+ok 19 - gates reject premature rooms and puzzles
+  ---
+  duration_ms: 2.558069
+  type: 'test'
+  ...
+# Subtest: gallery wave harms center, not safe ends; defeat and retry retain progress
+ok 20 - gallery wave harms center, not safe ends; defeat and retry retain progress
+  ---
+  duration_ms: 0.878892
+  type: 'test'
+  ...
+# Subtest: choir only damages moving players during chant
+ok 21 - choir only damages moving players during chant
+  ---
+  duration_ms: 0.612311
+  type: 'test'
+  ...
+# Subtest: seals require calm and local clues
+ok 22 - seals require calm and local clues
+  ---
+  duration_ms: 0.671119
+  type: 'test'
+  ...
+# Subtest: reachable ending guardian
+ok 23 - reachable ending guardian
+  ---
+  duration_ms: 2.000019
+  type: 'test'
+  ...
+# Subtest: reachable ending escape
+ok 24 - reachable ending escape
+  ---
+  duration_ms: 1.068678
+  type: 'test'
+  ...
+# Subtest: reachable ending awaken
+ok 25 - reachable ending awaken
+  ---
+  duration_ms: 0.628085
+  type: 'test'
+  ...
+# Subtest: reachable ending drowned
+ok 26 - reachable ending drowned
+  ---
+  duration_ms: 1.169199
+  type: 'test'
+  ...
+# Subtest: secret needs silence and evidence
+ok 27 - secret needs silence and evidence
+  ---
+  duration_ms: 4.83239
+  type: 'test'
+  ...
+# Subtest: invalid final saves are rejected
+ok 28 - invalid final saves are rejected
+  ---
+  duration_ms: 1.774169
+  type: 'test'
+  ...
+# Subtest: chapter locked until island complete; clues not available before start
+ok 29 - chapter locked until island complete; clues not available before start
+  ---
+  duration_ms: 3.932116
+  type: 'test'
+  ...
+# Subtest: v3 completed island migration preserves progress
+ok 30 - v3 completed island migration preserves progress
+  ---
+  duration_ms: 1.157192
+  type: 'test'
+  ...
+# Subtest: reopened lighthouse doors work
+ok 31 - reopened lighthouse doors work
+  ---
+  duration_ms: 0.794806
+  type: 'test'
+  ...
+# Subtest: tuning requires clue and codebook, correct location and exact frequency
+ok 32 - tuning requires clue and codebook, correct location and exact frequency
+  ---
+  duration_ms: 0.785472
+  type: 'test'
+  ...
+# Subtest: decoding rejects wrong words and requires capture
+ok 33 - decoding rejects wrong words and requires capture
+  ---
+  duration_ms: 0.524729
+  type: 'test'
+  ...
+# Subtest: early clues and final lamp are gated
+ok 34 - early clues and final lamp are gated
+  ---
+  duration_ms: 0.509116
+  type: 'test'
+  ...
+# Subtest: complete chapter with reply
+ok 35 - complete chapter with reply
+  ---
+  duration_ms: 0.641075
+  type: 'test'
+  ...
+# Subtest: complete chapter with silent
+ok 36 - complete chapter with silent
+  ---
+  duration_ms: 0.340583
+  type: 'test'
+  ...
+# Subtest: invalid ghost saves rejected
+ok 37 - invalid ghost saves rejected
+  ---
+  duration_ms: 1.041267
+  type: 'test'
+  ...
+# Subtest: captured signal persists across save and reopening
+ok 38 - captured signal persists across save and reopening
+  ---
+  duration_ms: 1.675451
+  type: 'test'
+  ...
+# Subtest: island inaccessible before dawn
+ok 39 - island inaccessible before dawn
+  ---
+  duration_ms: 1.486186
+  type: 'test'
+  ...
+# Subtest: v2 dawn save migrates and starts island
+ok 40 - v2 dawn save migrates and starts island
+  ---
+  duration_ms: 0.822628
+  type: 'test'
+  ...
+# Subtest: new branch from path and physical doors
+ok 41 - new branch from path and physical doors
+  ---
+  duration_ms: 0.444619
+  type: 'test'
+  ...
+# Subtest: tide gate requires chart and low tide; exit remains accessible
+ok 42 - tide gate requires chart and low tide; exit remains accessible
+  ---
+  duration_ms: 0.485931
+  type: 'test'
+  ...
+# Subtest: weather and fatigue affect speed; shelter restores energy
+ok 43 - weather and fatigue affect speed; shelter restores energy
+  ---
+  duration_ms: 0.552542
+  type: 'test'
+  ...
+# Subtest: puzzles enforce clues, locations and dependencies
+ok 44 - puzzles enforce clues, locations and dependencies
+  ---
+  duration_ms: 0.223186
+  type: 'test'
+  ...
+# Subtest: full island progression to threshold and valid save
+ok 45 - full island progression to threshold and valid save
+  ---
+  duration_ms: 0.818441
+  type: 'test'
+  ...
+# Subtest: invalid island saves rejected
+ok 46 - invalid island saves rejected
+  ---
+  duration_ms: 0.234483
+  type: 'test'
+  ...
+# Subtest: old saves migrate including completed introduction
+ok 47 - old saves migrate including completed introduction
+  ---
+  duration_ms: 8.597695
+  type: 'test'
+  ...
+# Subtest: clock and fuel advance only during night
+ok 48 - clock and fuel advance only during night
+  ---
+  duration_ms: 0.642326
+  type: 'test'
+  ...
+# Subtest: room doors and return positions
+ok 49 - room doors and return positions
+  ---
+  duration_ms: 0.57836
+  type: 'test'
+  ...
+# Subtest: lens requires cloth and cannot be recollected
+ok 50 - lens requires cloth and cannot be recollected
+  ---
+  duration_ms: 0.379631
+  type: 'test'
+  ...
+# Subtest: surge requires spare and relighting
+ok 51 - surge requires spare and relighting
+  ---
+  duration_ms: 1.524233
+  type: 'test'
+  ...
+# Subtest: fuel reserve is consumed once
+ok 52 - fuel reserve is consumed once
+  ---
+  duration_ms: 0.141412
+  type: 'test'
+  ...
+# Subtest: energy can be restored
+ok 53 - energy can be restored
+  ---
+  duration_ms: 0.234653
+  type: 'test'
+  ...
+# Subtest: complete first guard with all events
+ok 54 - complete first guard with all events
+  ---
+  duration_ms: 1.753037
+  type: 'test'
+  ...
+# Subtest: darkness fail and restart checkpoint
+ok 55 - darkness fail and restart checkpoint
+  ---
+  duration_ms: 0.706243
+  type: 'test'
+  ...
+# Subtest: invalid night numbers rejected
+ok 56 - invalid night numbers rejected
+  ---
+  duration_ms: 0.31231
+  type: 'test'
+  ...
+# Subtest: dawn waits for incomplete events then resolves
+ok 57 - dawn waits for incomplete events then resolves
+  ---
+  duration_ms: 0.182154
+  type: 'test'
+  ...
+# Subtest: arrival guide points to the letter, without state mutation
+ok 58 - arrival guide points to the letter, without state mutation
+  ---
+  duration_ms: 4.964939
+  type: 'test'
+  ...
+# Subtest: guide uses room edges for walking and stair interaction for radio
+ok 59 - guide uses room edges for walking and stair interaction for radio
+  ---
+  duration_ms: 0.736648
+  type: 'test'
+  ...
+# Subtest: night guide points to cloth then fusible
+ok 60 - night guide points to cloth then fusible
+  ---
+  duration_ms: 0.33907
+  type: 'test'
+  ...
+# Subtest: guide never bypasses locked island and redirects high tide to wait board
+ok 61 - guide never bypasses locked island and redirects high tide to wait board
+  ---
+  duration_ms: 1.756913
+  type: 'test'
+  ...
+# Subtest: frozen high tide after chapter III no longer blocks chapter V
+ok 62 - frozen high tide after chapter III no longer blocks chapter V
+  ---
+  duration_ms: 0.685151
+  type: 'test'
+  ...
+# Subtest: completed island guide remains hidden until the next chapter starts
+ok 63 - completed island guide remains hidden until the next chapter starts
+  ---
+  duration_ms: 0.501855
+  type: 'test'
+  ...
+# Subtest: waiting message accurately describes frozen tide and resting restores energy
+ok 64 - waiting message accurately describes frozen tide and resting restores energy
+  ---
+  duration_ms: 0.201913
+  type: 'test'
+  ...
+# Subtest: optional case guide leads to the clue, warning and mechanism
+ok 65 - optional case guide leads to the clue, warning and mechanism
+  ---
+  duration_ms: 0.193621
+  type: 'test'
+  ...
+# Subtest: all 62 narrative documents have an English reading aid
+ok 66 - all 62 narrative documents have an English reading aid
+  ---
+  duration_ms: 0.579201
+  type: 'test'
+  ...
+# Subtest: presence requires chapter IV and old saves load
+ok 67 - presence requires chapter IV and old saves load
+  ---
+  duration_ms: 3.118292
+  type: 'test'
+  ...
+# Subtest: earlier decision affects initial perception
+ok 68 - earlier decision affects initial perception
+  ---
+  duration_ms: 0.740674
+  type: 'test'
+  ...
+# Subtest: lantern and room gates
+ok 69 - lantern and room gates
+  ---
+  duration_ms: 0.742807
+  type: 'test'
+  ...
+# Subtest: warden retreats from light; dark contact causes damage and retry
+ok 70 - warden retreats from light; dark contact causes damage and retry
+  ---
+  duration_ms: 0.886654
+  type: 'test'
+  ...
+# Subtest: seals require clues and matching countermeasure
+ok 71 - seals require clues and matching countermeasure
+  ---
+  duration_ms: 0.420933
+  type: 'test'
+  ...
+# Subtest: listener detects motion and loses track in alcove
+ok 72 - listener detects motion and loses track in alcove
+  ---
+  duration_ms: 0.539252
+  type: 'test'
+  ...
+# Subtest: mimic pursues illuminated player, loses awareness in darkness
+ok 73 - mimic pursues illuminated player, loses awareness in darkness
+  ---
+  duration_ms: 1.606557
+  type: 'test'
+  ...
+# Subtest: chapter V complete with simulated movement and old progress retained
+ok 74 - chapter V complete with simulated movement and old progress retained
+  ---
+  duration_ms: 1.116741
+  type: 'test'
+  ...
+# Subtest: corrupt presence saves rejected
+ok 75 - corrupt presence saves rejected
+  ---
+  duration_ms: 0.933004
+  type: 'test'
+  ...
+# Subtest: export roundtrip
+ok 76 - export roundtrip
+  ---
+  duration_ms: 4.203419
+  type: 'test'
+  ...
+# Subtest: legacy raw save accepted
+ok 77 - legacy raw save accepted
+  ---
+  duration_ms: 0.240152
+  type: 'test'
+  ...
+# Subtest: reject malformed, oversized and incompatible saves
+ok 78 - reject malformed, oversized and incompatible saves
+  ---
+  duration_ms: 0.343577
+  type: 'test'
+  ...
+# Subtest: reject invalid export
+ok 79 - reject invalid export
+  ---
+  duration_ms: 0.221223
+  type: 'test'
+  ...
+# Subtest: reject inconsistent progression
+ok 80 - reject inconsistent progression
+  ---
+  duration_ms: 0.148533
+  type: 'test'
+  ...
+# Subtest: reject prototype names as rooms
+ok 81 - reject prototype names as rooms
+  ---
+  duration_ms: 0.111378
+  type: 'test'
+  ...
+# Subtest: render commands finite: dock
+ok 82 - render commands finite: dock
+  ---
+  duration_ms: 4.625509
+  type: 'test'
+  ...
+# Subtest: render commands finite: path
+ok 83 - render commands finite: path
+  ---
+  duration_ms: 4.531478
+  type: 'test'
+  ...
+# Subtest: render commands finite: hall
+ok 84 - render commands finite: hall
+  ---
+  duration_ms: 1.808912
+  type: 'test'
+  ...
+# Subtest: render commands finite: store
+ok 85 - render commands finite: store
+  ---
+  duration_ms: 1.00316
+  type: 'test'
+  ...
+# Subtest: render commands finite: radio
+ok 86 - render commands finite: radio
+  ---
+  duration_ms: 0.553502
+  type: 'test'
+  ...
+# Subtest: render commands finite: lamp
+ok 87 - render commands finite: lamp
+  ---
+  duration_ms: 0.509447
+  type: 'test'
+  ...
+# Subtest: render commands finite: bedroom
+ok 88 - render commands finite: bedroom
+  ---
+  duration_ms: 0.717159
+  type: 'test'
+  ...
+# Subtest: render commands finite: kitchen
+ok 89 - render commands finite: kitchen
+  ---
+  duration_ms: 0.473302
+  type: 'test'
+  ...
+# Subtest: render commands finite: cellar
+ok 90 - render commands finite: cellar
+  ---
+  duration_ms: 0.632502
+  type: 'test'
+  ...
+# Subtest: render commands finite: village
+ok 91 - render commands finite: village
+  ---
+  duration_ms: 0.579112
+  type: 'test'
+  ...
+# Subtest: render commands finite: chapel
+ok 92 - render commands finite: chapel
+  ---
+  duration_ms: 0.331859
+  type: 'test'
+  ...
+# Subtest: render commands finite: house
+ok 93 - render commands finite: house
+  ---
+  duration_ms: 0.262284
+  type: 'test'
+  ...
+# Subtest: render commands finite: harbor
+ok 94 - render commands finite: harbor
+  ---
+  duration_ms: 0.792933
+  type: 'test'
+  ...
+# Subtest: render commands finite: warehouse
+ok 95 - render commands finite: warehouse
+  ---
+  duration_ms: 0.560042
+  type: 'test'
+  ...
+# Subtest: render commands finite: forest
+ok 96 - render commands finite: forest
+  ---
+  duration_ms: 1.508609
+  type: 'test'
+  ...
+# Subtest: render commands finite: watch
+ok 97 - render commands finite: watch
+  ---
+  duration_ms: 0.539391
+  type: 'test'
+  ...
+# Subtest: render commands finite: tidal
+ok 98 - render commands finite: tidal
+  ---
+  duration_ms: 0.382996
+  type: 'test'
+  ...
+# Subtest: render commands finite: cave
+ok 99 - render commands finite: cave
+  ---
+  duration_ms: 0.981376
+  type: 'test'
+  ...
+# Subtest: render commands finite: ruin
+ok 100 - render commands finite: ruin
+  ---
+  duration_ms: 0.673152
+  type: 'test'
+  ...
+# Subtest: render commands finite: crypt
+ok 101 - render commands finite: crypt
+  ---
+  duration_ms: 0.908687
+  type: 'test'
+  ...
+# Subtest: render commands finite: cistern
+ok 102 - render commands finite: cistern
+  ---
+  duration_ms: 0.409416
+  type: 'test'
+  ...
+# Subtest: render commands finite: refuge
+ok 103 - render commands finite: refuge
+  ---
+  duration_ms: 0.374924
+  type: 'test'
+  ...
+# Subtest: render commands finite: archive
+ok 104 - render commands finite: archive
+  ---
+  duration_ms: 0.399521
+  type: 'test'
+  ...
+# Subtest: render commands finite: gallery
+ok 105 - render commands finite: gallery
+  ---
+  duration_ms: 0.665572
+  type: 'test'
+  ...
+# Subtest: render commands finite: choir
+ok 106 - render commands finite: choir
+  ---
+  duration_ms: 0.858452
+  type: 'test'
+  ...
+# Subtest: render commands finite: observatory
+ok 107 - render commands finite: observatory
+  ---
+  duration_ms: 0.490568
+  type: 'test'
+  ...
+# Subtest: render commands finite: sanctuary
+ok 108 - render commands finite: sanctuary
+  ---
+  duration_ms: 0.545861
+  type: 'test'
+  ...
+# Subtest: render commands finite: landing
+ok 109 - render commands finite: landing
+  ---
+  duration_ms: 0.222334
+  type: 'test'
+  ...
+# Subtest: render commands finite: customs
+ok 110 - render commands finite: customs
+  ---
+  duration_ms: 1.331203
+  type: 'test'
+  ...
+# Subtest: render commands finite: quarantine
+ok 111 - render commands finite: quarantine
+  ---
+  duration_ms: 0.454464
+  type: 'test'
+  ...
+# Subtest: render commands finite: wreck
+ok 112 - render commands finite: wreck
+  ---
+  duration_ms: 0.799002
+  type: 'test'
+  ...
+# Subtest: render commands finite: school
+ok 113 - render commands finite: school
+  ---
+  duration_ms: 0.404659
+  type: 'test'
+  ...
+# Subtest: render commands finite: classroom
+ok 114 - render commands finite: classroom
+  ---
+  duration_ms: 0.435254
+  type: 'test'
+  ...
+# Subtest: render commands finite: attic
+ok 115 - render commands finite: attic
+  ---
+  duration_ms: 0.361694
+  type: 'test'
+  ...
+# Subtest: render commands finite: signalhut
+ok 116 - render commands finite: signalhut
+  ---
+  duration_ms: 0.404178
+  type: 'test'
+  ...
+# Subtest: render commands finite: cliff
+ok 117 - render commands finite: cliff
+  ---
+  duration_ms: 0.40527
+  type: 'test'
+  ...
+# Subtest: render commands finite: signalvault
+ok 118 - render commands finite: signalvault
+  ---
+  duration_ms: 0.656227
+  type: 'test'
+  ...
+# Subtest: render commands finite: workshop
+ok 119 - render commands finite: workshop
+  ---
+  duration_ms: 0.339541
+  type: 'test'
+  ...
+# Subtest: render commands finite: darkroom
+ok 120 - render commands finite: darkroom
+  ---
+  duration_ms: 0.362615
+  type: 'test'
+  ...
+# Subtest: render commands finite: memorial
+ok 121 - render commands finite: memorial
+  ---
+  duration_ms: 0.429216
+  type: 'test'
+  ...
+# Subtest: new save valid
+ok 122 - new save valid
+  ---
+  duration_ms: 1.42894
+  type: 'test'
+  ...
+# Subtest: invalid saved room and progression rejected
+ok 123 - invalid saved room and progression rejected
+  ---
+  duration_ms: 0.356496
+  type: 'test'
+  ...
+# Subtest: map links valid
+ok 124 - map links valid
+  ---
+  duration_ms: 0.325029
+  type: 'test'
+  ...
+# Subtest: interaction outside room rejected
+ok 125 - interaction outside room rejected
+  ---
+  duration_ms: 0.854305
+  type: 'test'
+  ...
+# Subtest: generator requires both materials
+ok 126 - generator requires both materials
+  ---
+  duration_ms: 0.586802
+  type: 'test'
+  ...
+# Subtest: chapter full progression
+ok 127 - chapter full progression
+  ---
+  duration_ms: 0.697069
+  type: 'test'
+  ...
+# Subtest: duplicate items and notes prevented
+ok 128 - duplicate items and notes prevented
+  ---
+  duration_ms: 0.313461
+  type: 'test'
+  ...
+# Subtest: radio blocked before power and light
+ok 129 - radio blocked before power and light
+  ---
+  duration_ms: 0.164046
+  type: 'test'
+  ...
+1..129
+# tests 129
+# suites 0
+# pass 129
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 460.371872

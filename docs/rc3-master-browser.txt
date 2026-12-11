@@ -1,0 +1,2 @@
+PASS: artwork, three prologue panels, back/skip, no save mutation
+PASS: mobile layout, reduced motion, start game, no page errors
