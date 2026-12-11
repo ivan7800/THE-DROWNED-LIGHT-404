@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.set_content(html);page.add_style_tag(content=(root/'style.css').read_text())
  page.evaluate("""()=>{let data=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}});let cb,t=0;Object.defineProperty(performance,'now',{value:()=>t});window.requestAnimationFrame=f=>{cb=f;return 1};window.advance=(ms=50)=>{for(let i=0;i<Math.ceil(ms/50);i++){t+=50;let f=cb;cb=null;if(f)f(t);}};window.pad={index:1,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});}""")
- page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaMachinery=(id)=>{clearMovement();s=NEW();s.items=['oil','fuse'];s.room=id==='generator'?'store':'lamp';s.x=id==='generator'?420:320;if(id==='lamp'){s.signal=true;s.notes=['signal'];beginNight(s);s.night.events.fog=true;s.night.lens=35;s.items.push('cloth');}finishAction({id});};window.qaRadio=()=>{clearMovement();s=NEW();s.room='radio';s.x=300;s.items=['oil','fuse'];s.powered=true;s.lit=true;radio();};window.qaBells=()=>{clearMovement();s=NEW();s.items=['oil','fuse'];s.notes=['signal','parish'];s.signal=true;beginNight(s);Object.assign(s.night,{elapsed:540,finished:true});Object.assign(s.night.events,{cleaned:true,repaired:true,heard:true,seen:true});startIsland(s);enter(s,'chapel',445);chapelBells();};window.qaRaw=()=>JSON.parse(JSON.stringify(s));window.qaThreat=(stage,room,lantern,awareness)=>{clearMovement();s=NEW();s.room=room;s.x=400;s.presence={stage,entityX:440,awareness,lantern,finished:false,failed:false,hidden:false,clarity:100};mode='play';updatePresenceFeedback();};window.qaThreatHide=()=>{mode='modal';updatePresenceFeedback();};window.qaGesture=()=>gesture?{...gesture}:null;window.qaPortal=()=>({room:s.room,x:s.x,depth:depthOffset,travel:travel?.item??null,visual:travel?.visual??null});window.qaDepthRoom=(id,x)=>{clearMovement();s=NEW();s.room=id;s.x=x;depthOffset=0;reduce=false;sceneTravelReady=()=>true;play();};window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
+ page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaAncient=(id)=>{clearMovement();s=NEW();s.items=['oil','fuse'];s.notes=['signal','parish','manifest','voices'];s.signal=true;beginNight(s);Object.assign(s.night,{elapsed:540,finished:true});Object.assign(s.night.events,{cleaned:true,repaired:true,heard:true,seen:true});startIsland(s);if(id==='crate'){enter(s,'warehouse',325);}else if(id==='beacon'){s.island.bells=true;s.island.crate=true;enter(s,'watch',320);}else{s.room=id==='valve'?'archive':'observatory';s.finale={stage:id==='valve'?0:3,failed:false,ending:null};s.notes.push(id==='valve'?'mercerLedger':'alignmentClue');}ancientMechanism(id);};window.qaMachinery=(id)=>{clearMovement();s=NEW();s.items=['oil','fuse'];s.room=id==='generator'?'store':'lamp';s.x=id==='generator'?420:320;if(id==='lamp'){s.signal=true;s.notes=['signal'];beginNight(s);s.night.events.fog=true;s.night.lens=35;s.items.push('cloth');}finishAction({id});};window.qaRadio=()=>{clearMovement();s=NEW();s.room='radio';s.x=300;s.items=['oil','fuse'];s.powered=true;s.lit=true;radio();};window.qaBells=()=>{clearMovement();s=NEW();s.items=['oil','fuse'];s.notes=['signal','parish'];s.signal=true;beginNight(s);Object.assign(s.night,{elapsed:540,finished:true});Object.assign(s.night.events,{cleaned:true,repaired:true,heard:true,seen:true});startIsland(s);enter(s,'chapel',445);chapelBells();};window.qaRaw=()=>JSON.parse(JSON.stringify(s));window.qaThreat=(stage,room,lantern,awareness)=>{clearMovement();s=NEW();s.room=room;s.x=400;s.presence={stage,entityX:440,awareness,lantern,finished:false,failed:false,hidden:false,clarity:100};mode='play';updatePresenceFeedback();};window.qaThreatHide=()=>{mode='modal';updatePresenceFeedback();};window.qaGesture=()=>gesture?{...gesture}:null;window.qaPortal=()=>({room:s.room,x:s.x,depth:depthOffset,travel:travel?.item??null,visual:travel?.visual??null});window.qaDepthRoom=(id,x)=>{clearMovement();s=NEW();s.room=id;s.x=x;depthOffset=0;reduce=false;sceneTravelReady=()=>true;play();};window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
  def advance(ms=50):page.evaluate('(n)=>advance(n)',ms)
  def state():return page.evaluate('qaMotion()')
  def key(k,down): (page.keyboard.down if down else page.keyboard.up)(k)
@@ -163,6 +163,32 @@ with sync_playwright() as pw:
  assert page.evaluate('qaRaw().night.lens')==100
  assert 'cloth' not in page.evaluate('qaRaw().items')
  print('PASS: generator ordered steps, cancellation, confirmation and lens maintenance')
+ # Rotary mechanisms: real controls, wrong answer, reset and explicit commit.
+ page.evaluate("qaAncient('crate')")
+ page.get_by_role('button',name='Confirmar mecanismo',exact=True).click()
+ assert 'No responde' in page.locator('#ancient-error').inner_text()
+ assert not page.evaluate('qaRaw().island.crate')
+ page.get_by_role('button',name='Retroceder rueda 1',exact=True).click()
+ assert page.locator('.ancient-value').first.inner_text()=='9'
+ page.get_by_role('button',name='Reiniciar',exact=True).click()
+ assert page.locator('.ancient-value').all_inner_texts()==['0','0','0']
+ for i,n in [(1,4),(2,1)]:
+  for _ in range(n):page.get_by_role('button',name='Avanzar rueda '+str(i),exact=True).click()
+ for _ in range(3):page.get_by_role('button',name='Retroceder rueda 3',exact=True).click()
+ assert page.locator('.ancient-value').all_inner_texts()==['4','1','7']
+ assert not page.evaluate('qaRaw().island.crate')
+ page.get_by_role('button',name='Confirmar mecanismo',exact=True).click()
+ assert page.evaluate('qaRaw().island.crate')
+ page.evaluate("qaAncient('beacon')")
+ for _ in range(2):page.get_by_role('button',name='Avanzar selector',exact=True).click()
+ page.get_by_role('button',name='Confirmar mecanismo',exact=True).click()
+ assert page.evaluate('qaRaw().island.beacon')
+ for id,target in [('valve',1),('alignment',2)]:
+  page.evaluate("(id)=>qaAncient(id)",id)
+  for _ in range(target):page.get_by_role('button',name='Avanzar selector',exact=True).click()
+  page.get_by_role('button',name='Confirmar mecanismo',exact=True).click()
+  assert page.evaluate('qaRaw().finale.stage')==(1 if id=='valve' else 4)
+ print('PASS: four rotary mechanisms, wrong answer, wrap, reset and canonical commit')
  assert not errors,errors
  print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
  browser.close()
