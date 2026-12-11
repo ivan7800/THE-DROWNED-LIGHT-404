@@ -104,7 +104,7 @@ const RLine=(d,col,w=1)=>RPath(d,'none',col,w);
 const RGroup=(x,y,body,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+body+'</g>';
 const RRepeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 function rebornTower(){
- return RPath('M-25 0L-16 -155H16L25 0Z','url(#stone)','#121d25',2)+RRepeat(10,i=>RLine('M-18 '+(-145+i*14)+'H18','#8b9b8c55'))+RPath('M-27 -155H27L22 -163H-22Z','url(#brass)')+RRect(-20,-191,40,28,'#b5a477','#14232b')+RRepeat(5,i=>RRect(-19+i*9,-191,2,28,'#20313a'))+RPath('M-26 -191L0 -211L26 -191Z','#23343f')+RLine('M0 -211V-219','#263b42',2)+RRect(-7,-23,14,23,'#17242b','#9e9980')+RRect(-5,-87,10,19,'#192a35','#78877d')+REll(0,-176,63,52,'url(#amber)');
+ return RPath('M-25 0L-16 -155H16L25 0Z','url(#stone)','#121d25',2)+RRepeat(10,i=>RLine('M-18 '+(-145+i*14)+'H18','#8b9b8c55'))+RPath('M-27 -155H27L22 -163H-22Z','url(#brass)')+RRect(-20,-191,40,28,'#b5a477','#14232b')+RRepeat(5,i=>RRect(-19+i*9,-191,2,28,'#20313a'))+RPath('M-26 -191L0 -211L26 -191Z','#23343f')+RLine('M0 -211V-219','#263b42',2)+RRect(-7,-23,14,23,'#17242b','#9e9980')+RRect(-5,-87,10,19,'#192a35','#78877d')+REll(0,-176,63,52,'#172a3000');
 }
 function rebornCoast(path){
  let out=RRect(0,0,640,360,'url(#sky)')+REll(116,90,160,20,'#a4aaa01c')+REll(430,125,225,19,'#cbc2a626')+
@@ -165,7 +165,7 @@ export function rebornBackdrop(c,room,s,t,reduce){
  if(!image.complete||!image.naturalWidth)return false;
  c.drawImage(rebornRaster(id,image),0,0,640,360);
  if(id==='store') {rect(c,447,202,6,6,s.powered?'#a1e4ae':'#c15e4e');if(s.powered)glow(c,450,205,20,'#9bdbb64d');}
- if(id==='radio'&&s.powered){glow(c,305,181,38,'#b9d1a74a');rect(c,272,185,65,1,'#b2d8ab');}
+ if(id==='radio'&&s.powered){glow(c,305,181,38,'#b9d1a74a');rect(c,272,185,65,1,'#b2d8ab');}if(id==='radio'&&s.ghost?.decision==='reply'&&!s.ghost.finished){glow(c,300,160,50,'#bd715a39');for(let j=0;j<3;j++)rect(c,283+j*15,152,5,3,'#cf796c');}
  rebornSceneEffects(c,id,s,t,reduce);
  if(id==='dock'||id==='path'){
   if(s.lit)glow(c,id==='dock'?545:537,id==='dock'?136:90,66,'#eed3a342');
