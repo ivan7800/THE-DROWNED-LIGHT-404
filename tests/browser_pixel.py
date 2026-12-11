@@ -98,6 +98,17 @@ try:
    page.evaluate("([id,k,x])=>qaGestureFrame(id,k,x,.5)",[id,kind,x])
    page.locator('#pixel-qa').screenshot(path=str(out/('gesture-'+kind+'.png')))
   print('PASS: full-render gesture captures and articulated pose differences')
+  # Creature-only canvas checks isolate actual sprite animation from ambient changes.
+  page.evaluate("""()=>{window.qaCreature=(stage,room,t,reduce=false,full=false,lantern=false)=>{const {a,w}=qaPixel,s=w.NEW();s.room=room;s.x=200;s.presence={stage,entityX:440,awareness:65,lantern,finished:false,failed:false,clarity:100};const c=document.querySelector('#pixel-qa'),g=c.getContext('2d');g.clearRect(0,0,640,360);if(full){a.render(g,w.ROOMS[room],s,t,1,false,reduce);return a.rebornBackdrop(g,w.ROOMS[room],s,t,reduce);}a.drawPresenceCreature(g,s,t,reduce);return c.toDataURL();};}""")
+  for stage,room in [(1,'crypt'),(2,'cistern'),(3,'refuge')]:
+   assert page.evaluate("([stage,room])=>qaCreature(stage,room,0)!==qaCreature(stage,room,.75)",[stage,room]),room
+   assert page.evaluate("([stage,room])=>qaCreature(stage,room,0,true)===qaCreature(stage,room,.75,true)",[stage,room]),room
+   page.evaluate("([stage,room])=>qaCreature(stage,room,.75)",[stage,room])
+   page.locator('#pixel-qa').screenshot(path=str(out/('creature-'+room+'.png')))
+   page.wait_for_function("([stage,room])=>qaCreature(stage,room,.25,false,true)",arg=[stage,room])
+   page.evaluate("""([stage,room])=>{const {a,w}=qaPixel,s=w.NEW();s.room=room;s.x=200;s.presence={stage,entityX:440,awareness:65,lantern:false,finished:false,failed:false,clarity:100};a.render(document.querySelector('#pixel-qa').getContext('2d'),w.ROOMS[room],s,.25,1,false,false);}""",[stage,room])
+   page.locator('#pixel-qa').screenshot(path=str(out/('encounter-'+room+'.png')))
+  print('PASS: three animated palette-indexed creature sprites, reduced motion and full-render encounters')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
   assert page.evaluate("""async()=>{for(const n of ['dock.png','dock-dark.png','radio.png','elias.png','path.png','path-dark.png','hall.png','store.png','lamp.png','lamp-dark.png','bedroom.png','cellar.png','chapel.png','kitchen.png']){const r=await caches.match(new URL('./assets/pixel/'+n,location.href));if(!r||!r.ok)return false;}return true;}""")
