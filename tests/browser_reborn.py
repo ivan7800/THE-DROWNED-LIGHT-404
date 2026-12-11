@@ -20,23 +20,29 @@ with sync_playwright() as pw:
       render(ctx,ROOMS[id],s,(frame+.25)/12,1,true,false);
       return ready;
     };
-    window.rc4StateFrame=(id,change)=>{let s=NEW();s.room=id;s.powered=false;s.lit=change;s.island={minutes:change?180:0,beacon:change,crate:change};s.x=55;render(ctx,ROOMS[id],s,0,1,false,true);return canvas.toDataURL();};
-    window.rc4Raster=()=>[...RAS.values()].filter(x=>x instanceof HTMLCanvasElement).length;
+    window.rc4StateFrame=(id,change)=>{let s=NEW();s.room=id;s.powered=false;s.lit=change;s.island={minutes:change?180:0,beacon:change,crate:change};s.finale={stage:id==='gallery'?1:2,phase:change?9:0};s.directorEncounter={phase:change?9:0,clarity:100};s.x=55;render(ctx,ROOMS[id],s,0,1,false,true);return canvas.toDataURL();};
+    window.rc4Raster=()=>({count:RAS.size,decoded:[...RAS.values()].filter(x=>x instanceof HTMLCanvasElement).length,images:rebornImages.size});
+    window.rc4Rooms=()=>[...REBORN_ROOMS];
     window.rc4Images=()=>({scenes:[...rebornImages.values()].map(i=>[i.complete,i.naturalWidth]),actor:[...rebornActorImages.values()].map(i=>[i.complete,i.naturalWidth])});
     })();""")
-    for id in ['dock','path','hall','store','radio','lamp','bedroom','kitchen','cellar','village','chapel','house','harbor','warehouse','forest','watch','tidal','cave','ruin']:
+    ids=page.evaluate('rc4Rooms()')
+    assert len(ids)==40
+    for id in ids:
         page.evaluate('(id)=>rc4Draw(id)',id)
         page.wait_for_function('(id)=>rc4Draw(id)',arg=id,timeout=10000)
         page.wait_for_function('()=>rc4Images().actor.every(x=>x[0]&&x[1]>0)',timeout=10000)
         page.evaluate('(id)=>rc4Draw(id)',id)
         page.screenshot(path=str(out/(id+'.png')))
+        stats=page.evaluate('rc4Raster()')
+        assert 0<stats['count']<=12 and stats['decoded']==stats['count'] and stats['images']<=12,stats
     for frame in range(12):
         page.evaluate('(f)=>rc4Draw("dock",f)',frame)
     page.wait_for_function('()=>rc4Images().actor.length===12&&rc4Images().actor.every(x=>x[0]&&x[1]>0)',timeout=10000)
     assert page.evaluate('rc4Images().scenes.every(x=>x[0]&&x[1]===640)')
-    assert page.evaluate('rc4Raster()')==19
-    for id in ['lamp','watch','tidal','warehouse']:
+    for id in ['lamp','watch','tidal','warehouse','gallery','choir','quarantine','classroom','cliff']:
+        page.evaluate('(id)=>rc4Draw(id)',id)
+        page.wait_for_function('(id)=>rc4Draw(id)',arg=id,timeout=10000)
         assert page.evaluate('(id)=>rc4StateFrame(id,false)!==rc4StateFrame(id,true)',id),id
     assert not errors,errors
-    print('PASS: nineteen decoded raster scenes and four state-dependent visual checks, twelve decoded actor frames, canvas render, no page errors')
+    print('PASS: forty decoded raster scenes, nine state-dependent visual checks and bounded cache, twelve decoded actor frames, canvas render, no page errors')
     browser.close()
