@@ -346,3 +346,28 @@ export function bellSequence(sequence,tone){
  if((tone==='BAJO'||tone==='ALTO')&&clean.length<3)clean.push(tone);
  return clean;
 }
+
+// Maintenance is a local instrument session; no partial operation can alter
+// campaign state. The original interaction remains the authoritative commit.
+export function machineryPlan(s,id){
+ if(s.island||s.finale||s.presence||!['generator','lamp'].includes(id))return null;
+ const n=s.night,probe=JSON.parse(JSON.stringify(s)),result=interact(probe,id);
+ if(result.chapter||probe.room!==s.room)return null;
+ const actions=[];
+ if(id==='generator'&&probe.powered){
+  if(!n&&!s.powered){actions.push('fuel','fuse');}
+  if(n&&probe.night.events.repaired&&!n.events.repaired)actions.push('fuse');
+  if(n&&probe.night.events.refueled&&!n.events.refueled)actions.push('fuel');
+  if(actions.length||!s.powered)actions.push('start');
+ }else if(id==='lamp'&&probe.lit){
+  if(n&&probe.night.events.cleaned&&!n.events.cleaned)actions.push('clean-left','clean-center','clean-right');
+  if(!s.lit)actions.push('light');
+ }
+ return actions.length?{id,actions}:null;
+}
+export function machineryStep(plan,completed,action){
+ const done=[];if(Array.isArray(completed))for(let i=0;i<plan.actions.length&&completed[i]===plan.actions[i];i++)done.push(completed[i]);
+ if(done.length>=plan.actions.length)return {completed:done,complete:true,accepted:false};
+ if(action!==plan.actions[done.length])return {completed:done,complete:false,accepted:false};
+ const next=[...done,action];return {completed:next,complete:next.length===plan.actions.length,accepted:true};
+}
