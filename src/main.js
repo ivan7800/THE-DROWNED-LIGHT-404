@@ -220,6 +220,8 @@ function abyssPulse(now,freq,duration,amp,type='sine',pan=0){
 }
 function updateAbyssAudio(mix,playing,now){
  const a=ambience?.abyss;if(!a)return;
+ if(a.lastUpdate!==undefined&&now>=a.lastUpdate&&now-a.lastUpdate<.075&&a.lastPlaying===playing&&a.lastLevel===ambienceLevel&&a.lastVolume===volume)return;
+ a.lastUpdate=now;a.lastPlaying=playing;a.lastLevel=ambienceLevel;a.lastVolume=volume;
  const active=playing&&audio.state==='running'&&volume>0&&ambienceLevel>0;
  a.bus.gain.setTargetAtTime(active?ambienceLevel:0,now,.08);
  const breath=mix.breath*.037*(.65+.35*Math.sin(now*2.7));
@@ -240,5 +242,5 @@ function surfaceStep(mix,gait,now){
  const amp=gait==='run'?.095:gait==='crouch'?.024:.05;
  abyssPulse(now,freq,duration,amp,type);
  // Preserve a quiet base footstep even when the optional ambience bus is off.
- if(ambienceLevel===0)effect(gait==='run'?'runstep':gait==='crouch'?'crouchstep':'step');
+ if(ambienceLevel===0||!ambience?.abyss)effect(gait==='run'?'runstep':gait==='crouch'?'crouchstep':'step');
 }
