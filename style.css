@@ -106,3 +106,21 @@ body:not(.reduce-motion) .panel[data-view=inventory],body:not(.reduce-motion) .p
 @keyframes console-in{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){body:not(.reduce-motion) .panel[data-view]{animation:none}}
 @media(max-width:600px){.mission{flex-direction:column;align-items:stretch}.system-readout{max-width:none;justify-items:start}.system-indicators{justify-content:flex-start}.system-readout #status{text-align:left}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-item{min-height:120px;padding:8px}.journal-index{max-height:45dvh}.system-indicators span{font-size:9px}}
+
+/* RC9.1 — archival and chapter presentation; original key art retained. */
+.menu-edition,.document-stamp{font-size:10px;letter-spacing:.18em;color:#d4be94;margin-bottom:8px;line-height:1.5}
+.menu-save-summary{font-size:10px;letter-spacing:.08em;color:#b9c9bd;border-left:2px solid #bca577;padding:5px 8px;background:#10242e;margin:8px 0}
+.master-menu .panel[data-view=menu] h2{font-size:clamp(25px,4vw,42px);line-height:1.05;letter-spacing:.055em;text-shadow:0 3px 12px #000b}
+.master-menu .panel[data-view=menu] .dialog-action{padding:9px 14px;border-left:3px solid #8e815c}
+.master-menu .panel[data-view=menu] .dialog-action:not(:disabled):hover{border-left-color:#e4c28b}
+.panel[data-view=document]{background:linear-gradient(145deg,#293b3c,#15252c);border-color:#bca577;width:min(620px,96%)}
+.panel[data-view=document]>p:first-of-type{font-family:Georgia,serif;font-size:clamp(15px,2vw,19px);line-height:1.75;color:#f0e2c8;padding:14px;background:#0e1e2580;border-left:2px solid #9a8b59}
+.panel[data-view=chapter]{width:min(610px,96%);text-align:center;background:radial-gradient(ellipse at 50% 0,#34464a,#111d27 75%)}
+.chapter-banner{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 15px;padding:12px 0;border-bottom:1px solid #9a8b5955}
+.chapter-numeral{font:400 44px Georgia,serif;line-height:1;color:#e0c397}
+.chapter-caption{font-size:11px;letter-spacing:.15em;color:#d6c6a9;text-align:left}
+.panel[data-view=chapter] h2{font-size:clamp(25px,4vw,39px);line-height:1.15}
+body:not(.reduce-motion) .panel[data-view=chapter]{animation:chapter-reveal .4s ease-out both}
+@keyframes chapter-reveal{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){body:not(.reduce-motion) .panel[data-view=chapter]{animation:none}}
+@media(max-width:600px){.menu-edition,.document-stamp{letter-spacing:.1em}.chapter-numeral{font-size:34px}.chapter-banner{gap:9px;padding:8px 0}.panel[data-view=document]>p:first-of-type{padding:10px}}
