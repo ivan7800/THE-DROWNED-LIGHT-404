@@ -600,6 +600,6 @@ export function sceneInteraction(s,item,depth=0,painted=true){
  return {near,distance:Math.hypot(visualDX,dy),direction,target};
 }
 export function sceneNearestItem(s,room,depth=0,painted=true){
- return room.items.filter(i=>sceneItemVisible(s,i)&&sceneInteraction(s,i,depth,painted).near)
+ return room.items.filter(i=>Math.abs(i.x-s.x)<29&&sceneItemVisible(s,i)&&sceneInteraction(s,i,depth,painted).near)
   .sort((a,b)=>sceneInteraction(s,a,depth,painted).distance-sceneInteraction(s,b,depth,painted).distance)[0];
 }
