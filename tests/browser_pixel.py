@@ -60,6 +60,12 @@ try:
   for id,x in [('hall',75),('hall',285),('hall',480),('path',145),('path',550),('store',420),('radio',300),('chapel',245),('chapel',445)]:
    page.evaluate('([id,x])=>qaGeometry(id,x)',[id,x])
    page.locator('#pixel-qa').screenshot(path=str(out/('geometry-'+id+'-'+str(x)+'.png')))
+  # Full renderer captures during the authored stairs traversal.
+  page.evaluate("""()=>{window.qaStairFrame=(n)=>{const {a,w}=qaPixel,s=w.NEW();s.room='hall';s.x=480;s.lit=true;let route=a.createSceneTravel(s,w.ROOMS.hall.items.find(i=>i.id==='stairs'));for(let i=0;i<n;i++)route=a.sceneTravelFrame(route,.05);const visual=route.visual??route.start;a.render(document.querySelector('#pixel-qa').getContext('2d'),w.ROOMS.hall,s,0,1,true,false,{gait:'walk',phase:route.elapsed*12,visual});return visual;};}""")
+  for n in [1,8,16,20]:
+   point=page.evaluate('n=>qaStairFrame(n)',n)
+   assert 100<point['y']<=310,point
+   page.locator('#pixel-qa').screenshot(path=str(out/('stairs-frame-'+str(n)+'.png')))
   print('PASS: calibrated path, actor alpha contact bounds, five hall guide anchors, full-render geometry captures')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
