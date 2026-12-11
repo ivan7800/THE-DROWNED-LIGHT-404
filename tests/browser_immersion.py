@@ -1,0 +1,45 @@
+"""RC5 UI integration in Chromium. Simulated time, pad and touch; no physical hardware."""
+from pathlib import Path
+import os,re,shutil
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+html=re.sub(r'<script[^>]*>.*?</script>','',re.sub(r'<link[^>]*>','',(root/'index.html').read_text()))
+code='\n'.join(re.sub(r'\bexport\s+','',re.sub(r'import\s*\{[^}]*\}\s*from\s*[\'\"][^\'\"]+[\'\"];','',(root/'src'/f).read_text())) for f in ['world.js','art.js','main.js'])
+with sync_playwright() as pw:
+ exe=os.getenv('CHROMIUM_PATH') or shutil.which('chromium')
+ browser=pw.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+ errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
+ page.set_content(html);page.add_style_tag(content=(root/'style.css').read_text())
+ page.evaluate("""()=>{let data=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}});let cb,t=0;window.requestAnimationFrame=f=>{cb=f;return 1};window.advance=(ms=50)=>{for(let i=0;i<Math.ceil(ms/50);i++){t+=50;let f=cb;cb=null;if(f)f(t);}};window.pad={index:1,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});}""")
+ page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);})();")
+ def advance(ms=50):page.evaluate('(n)=>advance(n)',ms)
+ def state():return page.evaluate('qaMotion()')
+ def key(k,down): (page.keyboard.down if down else page.keyboard.up)(k)
+ advance();page.get_by_role('button',name='Nueva partida',exact=True).click();advance()
+ assert page.locator('#motion-hud').is_visible()
+ x=state()['x'];key('d',True);advance(500);key('d',False);advance();walk=state()['x']-x
+ x=state()['x'];key('Shift',True);key('d',True);advance(500)
+ assert state()['gait']=='run' and state()['stamina']<100
+ key('d',False);key('Shift',False);advance();assert state()['x']-x>walk*1.5
+ x=state()['x'];key('c',True);key('a',True);advance(500)
+ assert state()['gait']=='crouch';key('a',False);key('c',False);advance();assert 20<x-state()['x']<40
+ page.keyboard.press('Escape');advance();assert page.locator('#motion-hud').is_hidden();assert state()['velocity']==0
+ paused=state();advance(1000);assert state()['stamina']==paused['stamina'] and state()['x']==paused['x']
+ page.get_by_role('button',name='Reanudar').click();advance()
+ page.evaluate('pad.axes[0]=1;pad.buttons[7].pressed=true;advance(300)');assert state()['gait']=='run'
+ page.evaluate('pad.buttons[6].pressed=true;advance(200)');assert state()['gait']=='crouch'
+ page.evaluate('pad.connected=false;advance(100)');assert state()['velocity']==0
+ left=page.locator('[data-hold=left]');run=page.locator('[data-hold=run]')
+ left.dispatch_event('pointerdown',{'pointerId':11,'pointerType':'touch'})
+ run.dispatch_event('pointerdown',{'pointerId':12,'pointerType':'touch'})
+ advance(250);assert state()['gait']=='run'
+ left.dispatch_event('pointercancel',{'pointerId':11,'pointerType':'touch'})
+ run.dispatch_event('pointercancel',{'pointerId':12,'pointerType':'touch'})
+ x=state()['x'];advance(300);assert state()['x']==x
+ assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"stamina")')
+ assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ page.set_viewport_size({'width':844,'height':390});advance();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ assert not errors,errors
+ print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
+ browser.close()
