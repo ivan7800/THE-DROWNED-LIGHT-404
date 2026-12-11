@@ -289,7 +289,7 @@ function rebornSceneEffects(c,id,s,t,reduce,painted=false){
   if(s.lit){const x=320+Math.cos(time*.65)*320;if(!painted)poly(c,[[320,125],[x,62],[x,210],[320,179]],'#ffe0a025');glow(c,320,painted?110:154,painted?68:142,painted?'#ffe7a625':'#ffe7a66e');}
   if(s.ghost?.finished)for(let j=0;j<11;j++)rect(c,117+j*36,164-j*17%41,16,12+j*17%41,'#243b49aa');
  }
- if(id==='bedroom'&&s.night?.events.knock&&!s.night.events.seen){rect(c,126,93,12,16,'#111a22');poly(c,[[122,109],[142,109],[149,158],[116,158]],'#111a22');rect(c,129,100,2,1,'#a5b9ab');}
+ if(id==='bedroom'&&s.night?.events.knock&&!s.night.events.seen){const x=painted?285:132,y=painted?99:93;rect(c,x-6,y,12,16,'#111a22');poly(c,[[x-10,y+16],[x+10,y+16],[x+17,y+65],[x-16,y+65]],'#111a22');rect(c,x-3,y+7,2,1,'#a5b9ab');}
  if(id==='watch'&&s.island?.beacon){glow(c,320,148,90,'#fff0ab88');poly(c,[[320,143],[0,92],[0,205],[320,156]],'#fff0bb22');}
  if(id==='warehouse'&&s.island?.crate){rect(c,322,252,6,7,'#8fc5a3');glow(c,325,204,36,'#96d9ae55');rect(c,321,199,8,5,'#9bdfb5');}
  if(id==='tidal'&&s.island&&s.island.minutes%360>=120){
@@ -399,7 +399,7 @@ function rebornLateEffects(c,room,s,t,reduce){
 // BLACKTIDE PIXEL: authored raster art, distinct from the SVG fallback.
 // URLs are relative to the document, so GitHub Pages project paths remain valid.
 const PIXEL_FILES=Object.freeze({
- dock:'dock.png',dark:'dock-dark.png',radio:'radio.png',actor:'elias.png',path:'path.png',pathDark:'path-dark.png',hall:'hall.png',store:'store.png',lamp:'lamp.png',lampDark:'lamp-dark.png'
+ dock:'dock.png',dark:'dock-dark.png',radio:'radio.png',actor:'elias.png',path:'path.png',pathDark:'path-dark.png',hall:'hall.png',store:'store.png',lamp:'lamp.png',lampDark:'lamp-dark.png',bedroom:'bedroom.png',cellar:'cellar.png',chapel:'chapel.png',kitchen:'kitchen.png'
 });
 const pixelImages=new Map();
 function pixelImage(key){
@@ -420,7 +420,7 @@ export function pixelBackdrop(c,s){
  const paired={dock:['dock','dark'],path:['path','pathDark'],lamp:['lamp','lampDark']};
  const pair=paired[s.room];
  if(pair)for(const k of pair)pixelImage(k);
- const key=pair?pair[s.lit?0:1]:['radio','hall','store'].includes(s.room)?s.room:null;
+ const key=pair?pair[s.lit?0:1]:['radio','hall','store','bedroom','cellar','chapel','kitchen'].includes(s.room)?s.room:null;
  const img=key?pixelImage(key):null;
  if(!img||img.naturalWidth!==640||img.naturalHeight!==360)return false;
  c.save();c.imageSmoothingEnabled=false;c.drawImage(img,0,0,640,360);c.restore();
