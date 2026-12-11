@@ -27,6 +27,7 @@ jobs:
       - run: python tests/browser_master.py
       - run: python tests/browser_polish.py
       - run: python tests/browser.py
+      - run: python tests/browser_reborn.py
       - run: node --check src/world.js && node --check src/main.js && node --check src/art.js && node --check sw.js
       - run: |
           mkdir site
