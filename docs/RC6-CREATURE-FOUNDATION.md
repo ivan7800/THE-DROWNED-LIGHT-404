@@ -1,0 +1,5 @@
+# RC6 — CREATURE FOUNDATION
+
+Chapter V's three existing presence encounters now use distinct original palette-indexed sprite maps: Warden (crypt), Listener (cistern) and Mimic (refuge). Sprites render at the existing authoritative entityX, face Elias and use bounded animated pixel offsets, shadow and state-dependent highlights. Their visual alert states are derived from the existing light and awareness rules; movement and damage calculations, progression, encounter AI and saved data are unchanged. Reduced motion freezes the animation. Failed or completed encounters no longer draw the active creature. No external assets or dependencies.
+
+Three unit tests cover encounter mapping, position, state cues, inactive cases and reduced motion. Chromium adds isolated sprite comparisons and full encounter captures. Validation and visual acceptance pending. These are small code-authored palette sprites with procedural animation, not polished hand-animated sprite atlases. Other director hazards and late-game entities are unchanged. Remaining 30 rooms still require bespoke raster environments; collision coverage remains partial. Version 0.9.15-rc.6.
