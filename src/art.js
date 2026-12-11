@@ -664,7 +664,7 @@ function drawLivingScene(c,s,t,reduce,motion){
    rect(c,x,y,w,h,'#10181d');grad(c,x,y,w,h,'#10171d','#3f3023');
    const leaf=Math.max(3,Math.round(w*(1-p*.92)));
    c.drawImage(img,x,y,w,h,x,y,leaf,h);
-   rect(c,x+leaf,y,2,h,'#a37b4c');rect(c,x+leaf+2,y+h-4,w-leaf-2,4,'#c29a5b33');
+   rect(c,x+leaf,y,2,h,'#a37b4c');if(w-leaf>2)rect(c,x+leaf+2,y+h-4,w-leaf-2,4,'#c29a5b33');
   }
   for(const [x,y] of [[129,104],[307,105],[439,104]])glow(c,x,y,24,'rgba(255,172,78,'+(.10*f.light)+')');
  }else if(id==='dock'||id==='path'){
