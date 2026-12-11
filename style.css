@@ -71,3 +71,38 @@ body.reduce-motion .master-prologue .panel{animation:none}
 .machinery-console{display:grid;gap:8px;padding:12px;border:1px solid #827253;border-radius:6px;background:linear-gradient(145deg,#28312e,#142128)}#machinery-steps{display:grid;gap:5px;text-align:left;color:#e3c991;font-size:.88rem}#machinery-progress{width:100%;accent-color:#bca16f}#machinery-error{margin:0;color:#ffcfb1}#machinery-commit:disabled{opacity:.5}
 
 .ancient-bank{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:12px 6px;border:1px solid #827253;border-radius:8px;background:linear-gradient(145deg,#28312e,#142128)}.ancient-wheel{display:grid;justify-items:center;gap:8px;min-width:76px}.ancient-label{font-size:.7rem;letter-spacing:.08em;color:#d1bd94}.ancient-value{min-width:54px;padding:8px 10px;border:1px solid #9a8865;background:#0e1b21;color:#f1d5a4;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}.ancient-bank[data-kind=crate] .ancient-value{font-size:1.75rem}.ancient-controls{display:flex;gap:4px}.ancient-controls button{min-width:34px;padding:5px 8px;min-height:44px}.ancient-face{position:relative;width:90px;height:90px;border:5px solid #918262;border-radius:50%;background:radial-gradient(circle,#40524e,#121e24);box-shadow:inset 0 0 10px #0009}.ancient-needle{position:absolute;top:8px;left:calc(50% - 3px);width:6px;height:32px;background:#d8b576;transform-origin:50% 100%}.ancient-face:after{content:'';position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:#c9b28a}#ancient-error{color:#ffcfb1}
+
+/* RC9 — BLACKTIDE field console. All textures and controls are local. */
+:root{--console-brass:#c4aa7c;--console-muted:#9caca9;--console-bg:#101d25}
+header .top button{font-size:.82rem;letter-spacing:.04em;min-height:40px}
+.system-readout{display:grid;gap:6px;max-width:45%;justify-items:end}
+.system-indicators{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.system-indicators span{font-size:10px;letter-spacing:.065em;white-space:nowrap;padding:5px 7px;border:1px solid #53656a;background:#0d1b23;color:#c5c6b8}
+.system-indicators span:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;background:#a26856;border-radius:50%}
+.system-indicators[data-power=true] [data-system=power]:before,.system-indicators[data-light=true] [data-system=light]:before{background:#a6c69d}
+.system-indicators [data-system=materials]:before{background:#c4aa7c}
+.system-readout #status{max-width:none;font-size:10px}
+.panel[data-view=inventory],.panel[data-view=journal],.panel[data-view=map],.panel[data-view=settings]{width:min(670px,96%)}
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.inventory-item{position:relative;display:grid;gap:6px;align-content:start;padding:12px 10px;background:linear-gradient(145deg,#22363a,#0c1921);border:1px solid #62736c;min-height:136px}
+.inventory-item[data-owned=false]{border-color:#48565a;background:#15242b}
+.inventory-item strong{font-family:Georgia,serif;color:#f0d7ae;font-size:15px}
+.inventory-item p{margin:0;font-size:11px;line-height:1.4;color:#c0cdc9}
+.material-status{color:#bbd7b4;font-size:10px;letter-spacing:.08em;margin-top:3px}
+.inventory-item[data-owned=false] .material-status{color:#b4aaa0}
+.material-icon{display:block;width:40px;height:34px;position:relative;margin:0 auto 4px;filter:drop-shadow(2px 3px 1px #05090b)}
+.material-icon.fuel:before{content:'';position:absolute;inset:7px 5px 0;background:linear-gradient(110deg,#b2b18b 0%,#687959 35%,#3f5041 100%);border:2px solid #c1c19d;border-radius:3px}
+.material-icon.fuel:after{content:'';position:absolute;top:1px;left:12px;width:15px;height:7px;border:3px solid #b1ae83;border-bottom:0;border-radius:3px}
+.material-icon.fuse:before{content:'';position:absolute;inset:10px 0;background:linear-gradient(90deg,#af9974 0 15%,#91b0a7 15% 85%,#af9974 85%);border:2px solid #c3b38b;border-radius:3px}
+.material-icon.cloth:before{content:'';position:absolute;inset:5px 1px;background:repeating-linear-gradient(45deg,#beb9a1 0 5px,#908d79 5px 8px);border:1px solid #e4d7b6;transform:skew(-8deg) rotate(-6deg)}
+.journal-index{display:grid;gap:5px;max-height:42dvh;overflow:auto;padding:2px}
+.journal-index .journal-entry{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin:0;min-height:44px;background:linear-gradient(90deg,#172b31,#22353a)}
+.journal-number{font:12px monospace;color:#d4be94;padding:4px 7px;border-right:1px solid #7c7052}
+.map-detail{border-left:3px solid var(--console-brass);background:#10232b;padding:10px}
+.island-map button[aria-pressed=true]{border-color:#c4aa7c;background:#3a4140;color:#ffebcb}
+.panel[data-view=settings] label{padding:9px 10px;border-bottom:1px solid #53676b55}
+.panel[data-view=pause] button{min-height:44px}
+body:not(.reduce-motion) .panel[data-view=inventory],body:not(.reduce-motion) .panel[data-view=journal],body:not(.reduce-motion) .panel[data-view=map]{animation:console-in .18s ease-out both}
+@keyframes console-in{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){body:not(.reduce-motion) .panel[data-view]{animation:none}}
+@media(max-width:600px){.mission{flex-direction:column;align-items:stretch}.system-readout{max-width:none;justify-items:start}.system-indicators{justify-content:flex-start}.system-readout #status{text-align:left}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-item{min-height:120px;padding:8px}.journal-index{max-height:45dvh}.system-indicators span{font-size:9px}}
