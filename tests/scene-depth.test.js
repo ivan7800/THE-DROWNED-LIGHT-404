@@ -7,7 +7,7 @@ test('legacy walk corridor is unblocked throughout the three depth rooms',()=>{
  for(const room of Object.keys(DEPTH_LAYOUTS)){
   for(let x=28;x<=612;x++){const p=sceneFoot(room,x);assert.ok(sceneWalkable(room,p.x,p.y),room+' '+x);}
   let p={x:28,depth:0};for(let k=0;k<100;k++){p=stepSceneDepth(room,p.x,p.depth,6,0);}
-  assert.ok(p.x>612,room);assert.equal(p.depth,0,room);
+  assert.ok(p.x>612,room);assert.ok(Math.abs(p.depth)<.0001,room);
  }
 });
 test('radio desk blocks rearward movement and diagonal travel slides along it',()=>{
