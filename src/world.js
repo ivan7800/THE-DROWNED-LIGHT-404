@@ -331,3 +331,18 @@ export function presenceFeedback(s){
  const text=p.hidden?'OCULTO · Permanece inmóvil':contact?'PELIGRO INMEDIATO · Aléjate':p.stage===1?(p.lantern?'GUARDIÁN · La luz lo repele':'GUARDIÁN · Enciende el farol'):p.stage===2?(p.lantern?'OYENTE · Apaga el farol':dangerous?'OYENTE · Te ha oído':'OYENTE · Agáchate para reducir el ruido'):(p.lantern?'IMITADOR · Apaga el farol':'IMITADOR · Mantén la oscuridad');
  return {kind,side,state,distance,range,contact,dangerous,text,pan:Math.max(-1,Math.min(1,(p.entityX-s.x)/220)),intensity:Math.max(0,1-distance/400)};
 }
+
+// RC7: pure instrument readouts and bounded, transient bell sequence.
+// The canonical tune/solveIsland functions remain the only progression commits.
+export function radioInstrument(s,value){
+ const f=Number(value),validFrequency=String(value).trim()!==''&&Number.isInteger(f)&&f>=1000&&f<=2000;
+ const available=s.room==='radio'&&s.powered&&!s.island&&!s.night?.failed&&!s.night?.finished&&(s.night?!!s.night.events.echo:!!s.lit);
+ const target=s.night?1742:1891;
+ const strength=available&&validFrequency?Math.max(0,100-Math.abs(f-target)*2):0;
+ return {frequency:validFrequency?f:null,strength,locked:strength===100,available};
+}
+export function bellSequence(sequence,tone){
+ const clean=Array.isArray(sequence)?sequence.filter(x=>x==='BAJO'||x==='ALTO').slice(0,3):[];
+ if((tone==='BAJO'||tone==='ALTO')&&clean.length<3)clean.push(tone);
+ return clean;
+}

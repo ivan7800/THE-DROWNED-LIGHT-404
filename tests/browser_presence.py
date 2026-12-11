@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  def action(label):
   assert label in page.locator('#prompt').inner_text(),(label,state(),page.locator('#prompt').inner_text());page.keyboard.press('e');page.evaluate('advance()')
  page.evaluate('qaSeed();advance()');click('Explorar Blacktide');action('Camino al pueblo');assert state()['room']=='village'
- at('village',125);action('capilla');at('chapel',245);action('Registro parroquial');click('Cerrar');at('chapel',445);action('Campanas');click('ALTO BAJO ALTO');assert 'No responde' in page.locator('#puzzle-error').inner_text();click('BAJO ALTO BAJO');assert state()['island']['bells']
+ at('village',125);action('capilla');at('chapel',245);action('Registro parroquial');click('Cerrar');at('chapel',445);action('Campanas');click('ALTO');click('BAJO');click('ALTO');click('Confirmar ritual');assert 'No responde' in page.locator('#puzzle-error').inner_text();click('BAJO');click('ALTO');click('BAJO');click('Confirmar ritual');assert state()['island']['bells']
  at('house',220);action('Carta náutica');click('Cerrar');at('harbor',450);action('Manifiesto');click('Cerrar');at('harbor',240);action('almacén portuario');at('warehouse',325);action('Cofre');click('417');at('forest',300);action('Inscripción');click('Cerrar');at('watch',320);action('Baliza');click('NORTE');assert state()['island']['beacon'];print('PASS: dawn transition, doors, clues, puzzles and incorrect answer',flush=True)
  click('Mapa');click('Cala de la marea');assert 'marea baja' in page.locator('#panel').inner_text();click('Cerrar');at('tidal',500);page.evaluate('qaTide(150);advance()');action('Entrada a las cavernas');assert state()['room']=='tidal';at('tidal',165)
  for _ in range(10):
