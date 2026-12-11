@@ -615,7 +615,7 @@ export function livingFrame(s,t,reduce=false,portal=null){
  const progress=portal&&Number.isFinite(portal.progress)?Math.max(0,Math.min(1,portal.progress)):0;
  return {time,powered,lit,rotor:powered?time*3.8:0,
   meter:powered?Math.sin(time*2.7)*.23+.62:0,
-  lens:lit?Math.sin(time*.85):0,light:.80+.20*Math.sin(time*2.1),
+  lens:lit?Math.sin(time*.85):0,light:.72+.18*Math.sin(time*1.6)+.10*Math.sin(time*3.1),
   door:!reduce&&s.room==='hall'&&Object.hasOwn(LIVING_DOORS,portal?.id)?{id:portal.id,open:Math.min(1,progress*2.6)}:null};
 }
 function livingLine(c,x1,y1,x2,y2,color,width=1){
@@ -666,7 +666,7 @@ function drawLivingScene(c,s,t,reduce,motion){
    c.drawImage(img,x,y,w,h,x,y,leaf,h);
    rect(c,x+leaf,y,2,h,'#a37b4c');if(w-leaf>2)rect(c,x+leaf+2,y+h-4,w-leaf-2,4,'#c29a5b33');
   }
-  for(const [x,y] of [[129,104],[307,105],[439,104]])glow(c,x,y,24,'rgba(255,172,78,'+(.10*f.light)+')');
+  for(const [x,y] of [[129,104],[307,105],[439,104]])glow(c,x,y,30,'rgba(255,172,78,'+(.19*f.light)+')');
  }else if(id==='dock'||id==='path'){
   // Restrict foam to the sea strip, avoiding cliff, walkable path and sky.
   const region=id==='dock'?[139,203,570,233]:[50,166,229,199];
