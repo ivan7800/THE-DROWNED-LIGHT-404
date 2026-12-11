@@ -118,6 +118,14 @@ with sync_playwright() as pw:
  page.get_by_role('button',name='Sintonizar',exact=True).click()
  assert 'estática' in page.locator('#radio-error').inner_text()
  assert not page.evaluate('qaRaw().signal')
+ page.locator('#frequency').fill('1891.2')
+ page.locator('#frequency').dispatch_event('change')
+ assert page.locator('#radio-signal').get_attribute('value')=='0'
+ page.get_by_role('button',name='Sintonizar',exact=True).click()
+ assert not page.evaluate('qaRaw().signal')
+ page.locator('#frequency').fill('')
+ assert page.locator('#radio-signal').get_attribute('value')=='0'
+ assert page.locator('#radio-signal-label').inner_text()=='FRECUENCIA NO VÁLIDA'
  page.locator('#frequency').fill('1891')
  page.locator('#frequency').dispatch_event('change')
  assert page.locator('#radio-signal').get_attribute('value')=='100'
