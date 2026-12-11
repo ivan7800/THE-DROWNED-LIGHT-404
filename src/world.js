@@ -371,3 +371,22 @@ export function machineryStep(plan,completed,action){
  if(action!==plan.actions[done.length])return {completed:done,complete:false,accepted:false};
  const next=[...done,action];return {completed:next,complete:next.length===plan.actions.length,accepted:true};
 }
+
+// RC7.2: local mechanism controls. No persistent fields and no automatic
+// puzzle completion. Existing clue gates and solvers are still authoritative.
+export const ANCIENT_POSITIONS=Object.freeze({
+ beacon:Object.freeze(['NORTE','ESTE','SUR','OESTE']),
+ valve:Object.freeze(['ENTRADA','RETORNO','CIERRE']),
+ alignment:Object.freeze(['MAR','CIELO','TIERRA'])
+});
+export function turnAncientWheel(index,delta,count){
+ if(!Number.isInteger(count)||count<2||count>10)return 0;
+ const i=Number.isInteger(index)?index:0,d=Number.isInteger(delta)?delta:0;
+ return ((i+d)%count+count)%count;
+}
+export function ancientAnswer(id,positions){
+ if(!Array.isArray(positions))return null;
+ if(id==='crate')return positions.length===3&&positions.every(n=>Number.isInteger(n)&&n>=0&&n<=9)?positions.join(''):null;
+ const options=ANCIENT_POSITIONS[id];
+ return options&&positions.length===1&&Number.isInteger(positions[0])?options[positions[0]]??null:null;
+}
