@@ -286,7 +286,7 @@ function rebornSceneEffects(c,id,s,t,reduce){
  }
  if(id==='bedroom'&&s.night?.events.knock&&!s.night.events.seen){rect(c,126,93,12,16,'#111a22');poly(c,[[122,109],[142,109],[149,158],[116,158]],'#111a22');rect(c,129,100,2,1,'#a5b9ab');}
  if(id==='watch'&&s.island?.beacon){glow(c,320,148,90,'#fff0ab88');poly(c,[[320,143],[0,92],[0,205],[320,156]],'#fff0bb22');}
- if(id==='warehouse'&&s.island?.crate)rect(c,322,252,6,7,'#8fc5a3');
+ if(id==='warehouse'&&s.island?.crate){rect(c,322,252,6,7,'#8fc5a3');glow(c,325,204,36,'#96d9ae55');rect(c,321,199,8,5,'#9bdfb5');}
  if(id==='tidal'&&s.island&&s.island.minutes%360>=120){
   grad(c,0,244,640,45,'#607e85aa','#233b4adf');for(let j=0;j<38;j++)rect(c,(j*83+time*11)%640,247+j%7*5,9+j%4*5,1,'#b1c2c366');
  }
