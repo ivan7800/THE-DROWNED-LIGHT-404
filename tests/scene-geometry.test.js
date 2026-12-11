@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCENE_LAYOUTS,sceneProjection,sceneAnchor} from '../src/art.js';
+import {SCENE_LAYOUTS,sceneProjection,sceneAnchor,createSceneTravel,sceneTravelFrame} from '../src/art.js';
 import {ROOMS,NEW,encodeSave,decodeSave} from '../src/world.js';
 test('every configured walk curve is monotone, continuous and bounded',()=>{
  assert.equal(Object.keys(SCENE_LAYOUTS).length,10);
@@ -35,4 +35,19 @@ test('unpainted rooms and missing images retain old coordinates',()=>{
  assert.deepEqual(sceneProjection('crypt',200),{x:200,y:289,scale:1});
  assert.deepEqual(sceneProjection('hall',285,false),{x:285,y:289,scale:1});
  assert.deepEqual(sceneProjection('hall',NaN,false),{x:28,y:289,scale:1});
+});
+
+test('hall portals traverse continuously and leave the save unchanged until the action commits',()=>{
+ for(const id of ['bedDoor','kitchenDoor','cellarDoor','stairs']){
+  const item=ROOMS.hall.items.find(i=>i.id===id),s=NEW();s.room='hall';s.x=item.x;
+  const raw=encodeSave(s);let tr=createSceneTravel(s,item),last=tr.start,frames=0;
+  assert.ok(tr);assert.equal(createSceneTravel(s,item,true),null);
+  while(!tr.done&&frames++<40){tr=sceneTravelFrame(tr,.05);assert.ok(Math.abs(tr.visual.y-last.y)<15);assert.ok(Math.abs(tr.visual.x-last.x)<15);last=tr.visual;}
+  assert.ok(tr.done);assert.equal(tr.elapsed,tr.seconds);assert.equal(encodeSave(s),raw);
+  assert.ok(tr.visual.y<tr.start.y);
+  if(id==='stairs'){assert.ok(tr.visual.y<180);assert.ok(tr.visual.x>tr.start.x);assert.ok(tr.visual.scale<1);}
+ }
+});
+test('radio and generator scales increase while the feet remain on the foreground floor',()=>{
+ for(const id of ['radio','store']){const foot=sceneProjection(id,300);assert.ok(foot.scale>=1.4);assert.ok(foot.y>=330&&foot.y<=350);}
 });

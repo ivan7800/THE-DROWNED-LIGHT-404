@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.set_content(html);page.add_style_tag(content=(root/'style.css').read_text())
  page.evaluate("""()=>{let data=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}});let cb,t=0;window.requestAnimationFrame=f=>{cb=f;return 1};window.advance=(ms=50)=>{for(let i=0;i<Math.ceil(ms/50);i++){t+=50;let f=cb;cb=null;if(f)f(t);}};window.pad={index:1,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});}""")
- page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);})();")
+ page.add_script_tag(content="(()=>{\n"+code+"\nwindow.qaMotion=()=>({...motion,x:s.x,room:s.room,mode});window.qaSave=()=>encodeSave(s);window.qaPortal=()=>({room:s.room,x:s.x,travel:travel?.item??null,visual:travel?.visual??null});window.qaHall=()=>{clearMovement();s=NEW();s.room='hall';s.x=480;reduce=false;sceneTravelReady=()=>true;play();};})();")
  def advance(ms=50):page.evaluate('(n)=>advance(n)',ms)
  def state():return page.evaluate('qaMotion()')
  def key(k,down): (page.keyboard.down if down else page.keyboard.up)(k)
@@ -40,6 +40,19 @@ with sync_playwright() as pw:
  assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"stamina")')
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
  page.set_viewport_size({'width':844,'height':390});advance();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ # Simulated asset readiness for portal logic; real PNG decode is covered by browser_pixel.
+ page.evaluate('qaHall()')
+ page.keyboard.press('e');advance(300)
+ portal=page.evaluate('qaPortal()');assert portal['room']=='hall' and portal['travel']=='stairs' and portal['visual']['y']<310,portal
+ page.keyboard.press('Escape');advance()
+ assert page.evaluate('qaPortal().travel===null && qaPortal().room==="hall"')
+ page.get_by_role('button',name='Reanudar').click();advance()
+ page.keyboard.press('e');advance(1200)
+ assert page.evaluate('qaPortal().room==="radio" && qaPortal().travel===null')
+ key('a',True);advance(250);key('a',False);advance()
+ assert page.evaluate('qaPortal().room==="hall" && Math.abs(qaPortal().x-480)<30')
+ assert page.evaluate('!Object.hasOwn(JSON.parse(qaSave()).state,"travel")')
+ print('PASS: staircase traversal, cancel on pause, arrival, return at stair and unchanged save schema')
  assert not errors,errors
  print('PASS: keyboard walk/sprint/crouch, stamina, pause, simulated pad triggers, disconnect, simultaneous touch and cancellation, unchanged save schema')
  browser.close()
