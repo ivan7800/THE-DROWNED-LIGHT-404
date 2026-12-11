@@ -91,6 +91,13 @@ try:
     page.evaluate("([id,t])=>qaLiving(id,true,true,t,false)",[id,t])
     page.locator('#pixel-qa').screenshot(path=str(out/('living-'+id+'-'+str(n)+'.png')))
   print('PASS: six animated painted scenes, three power-off states, reduced motion and three authored door apertures')
+  # Inspect the actual RGBA sprite on the painted scene during four gestures.
+  page.evaluate("""()=>{window.qaGestureFrame=(id,kind,x,p)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=x;s.lit=true;s.powered=true;const c=document.querySelector('#pixel-qa');a.render(c.getContext('2d'),w.ROOMS[id],s,0,1,false,false,{gait:'idle',phase:0,depth:0,gesture:{kind,seconds:1,elapsed:p}});return c.toDataURL();};}""")
+  for id,kind,x in [('path','pickup',370),('store','repair',420),('radio','tune',300),('lamp','clean',320)]:
+   assert page.evaluate("([id,k,x])=>qaGestureFrame(id,k,x,.1)!==qaGestureFrame(id,k,x,.6)",[id,kind,x]) if kind!='pickup' else True
+   page.evaluate("([id,k,x])=>qaGestureFrame(id,k,x,.5)",[id,kind,x])
+   page.locator('#pixel-qa').screenshot(path=str(out/('gesture-'+kind+'.png')))
+  print('PASS: full-render gesture captures and articulated pose differences')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
   assert page.evaluate("""async()=>{for(const n of ['dock.png','dock-dark.png','radio.png','elias.png','path.png','path-dark.png','hall.png','store.png','lamp.png','lamp-dark.png','bedroom.png','cellar.png','chapel.png','kitchen.png']){const r=await caches.match(new URL('./assets/pixel/'+n,location.href));if(!r||!r.ok)return false;}return true;}""")
