@@ -27,6 +27,6 @@ test('running and exhaustion increase breathing, darkness contributes tension',(
 test('hidden listener and inactive final hazards stay calm',()=>{
  const s=NEW();s.room='cistern';s.x=400;s.presence={stage:2,entityX:440,awareness:90,lantern:false,hidden:true,finished:false,failed:false};
  assert.equal(abyssSoundscape(s).quiet,true);assert.equal(abyssSoundscape(s).heartbeat,false);
- s.presence=null;s.room='gallery';s.finale={phase:8,failed:false,ending:null};
- assert.equal(abyssSoundscape(s).heartbeat,true);s.finale.failed=true;assert.equal(abyssSoundscape(s).heartbeat,false);
+ s.presence=null;s.room='gallery';s.finale={stage:1,phase:8,failed:false,ending:null};
+ assert.equal(abyssSoundscape(s).heartbeat,true);s.finale.stage=2;assert.equal(abyssSoundscape(s).heartbeat,false);s.finale.stage=1;s.finale.failed=true;assert.equal(abyssSoundscape(s).heartbeat,false);
 });
