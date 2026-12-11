@@ -75,6 +75,22 @@ try:
    page.locator('#pixel-qa').screenshot(path=str(out/('depth-'+id+'-'+str(x)+'.png')))
   print('PASS: five full-render depth and obstacle capture cases')
   print('PASS: calibrated path, actor alpha contact bounds, five hall guide anchors, full-render geometry captures')
+  # Full HTTP-loaded painted background, independent of character animation.
+  page.evaluate("""()=>{window.qaLiving=(id,power,lit,t,reduce,portal=null)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.powered=power;s.lit=lit;const canvas=document.querySelector('#pixel-qa'),g=canvas.getContext('2d');a.rebornBackdrop(g,w.ROOMS[id],s,t,reduce,{portal});return canvas.toDataURL();};}""")
+  for id in ['store','radio','lamp','dock','path','hall']:
+   assert page.evaluate("id=>qaLiving(id,true,true,.2,false)!==qaLiving(id,true,true,1.3,false)",id),id
+   assert page.evaluate("id=>qaLiving(id,true,true,.2,true)===qaLiving(id,true,true,1.3,true)",id),id
+  for id in ['store','radio','lamp']:
+   assert page.evaluate("id=>qaLiving(id,false,false,.2,false)===qaLiving(id,false,false,1.3,false)",id),id
+  for id in ['bedDoor','kitchenDoor','cellarDoor']:
+   assert page.evaluate("id=>qaLiving('hall',true,true,0,false,{id,progress:0})!==qaLiving('hall',true,true,0,false,{id,progress:.4})",id),id
+   page.evaluate("id=>qaLiving('hall',true,true,0,false,{id,progress:.4})",id)
+   page.locator('#pixel-qa').screenshot(path=str(out/('living-door-'+id+'.png')))
+  for id in ['store','radio','lamp','dock','path','hall']:
+   for n,t in enumerate([.2,1.3]):
+    page.evaluate("([id,t])=>qaLiving(id,true,true,t,false)",[id,t])
+    page.locator('#pixel-qa').screenshot(path=str(out/('living-'+id+'-'+str(n)+'.png')))
+  print('PASS: six animated painted scenes, three power-off states, reduced motion and three authored door apertures')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
   assert page.evaluate("""async()=>{for(const n of ['dock.png','dock-dark.png','radio.png','elias.png','path.png','path-dark.png','hall.png','store.png','lamp.png','lamp-dark.png','bedroom.png','cellar.png','chapel.png','kitchen.png']){const r=await caches.match(new URL('./assets/pixel/'+n,location.href));if(!r||!r.ok)return false;}return true;}""")
