@@ -21,7 +21,7 @@ try:
   page.goto(url)
   page.evaluate("""async()=>{const a=await import('./src/art.js'),w=await import('./src/world.js');window.qaPixel={a,w};}""")
   # Dedicated canvas verifies the actual game renderer without a prepared game save.
-  page.evaluate("""()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.id='pixel-qa';c.style.cssText='position:fixed;left:0;top:0;z-index:9999;display:block;width:960px;height:540px;image-rendering:pixelated';document.body.append(c);window.qaDraw=(id,lit,gait='walk',phase=0,face=1)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=200;s.lit=lit;s.powered=lit;const g=c.getContext('2d');const b=a.pixelBackdrop(g,s),p=a.pixelActor(g,s,0,face,gait!=='idle',false,{gait,phase});return {b,p};};}""")
+  page.evaluate("""()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.id='pixel-qa';c.style.cssText='position:fixed;left:0;top:0;z-index:9999;display:block;width:960px;height:540px;image-rendering:pixelated';document.body.append(c);window.qaDraw=(id,lit,gait='walk',phase=0,face=1)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=200;s.lit=lit;s.powered=lit;const g=c.getContext('2d');const b=a.pixelBackdrop(g,s),p=a.pixelActor(g,s,0,face,gait!=='idle',false,{gait,phase});if(b&&p)a.render(g,w.ROOMS[id],s,0,face,gait!=='idle',true,{gait,phase});return {b,p};};}""")
   for id,lit in [('dock',False),('dock',True),('radio',True),('path',False),('path',True),('hall',True),('store',True),('lamp',False),('lamp',True),('bedroom',True),('cellar',True),('chapel',True),('kitchen',True)]:
    page.wait_for_function("([id,lit])=>{const r=qaDraw(id,lit);return r.b&&r.p;}",arg=[id,lit])
    page.locator('#pixel-qa').screenshot(path=str(out/(id+('-on' if lit else '-off')+'.png')))
@@ -35,6 +35,32 @@ try:
   assert page.evaluate("pixelHash('radio',true,'walk',0,1)!==pixelHash('radio',true,'run',0,1)")
   assert page.evaluate("pixelHash('radio',true,'walk',0,1)!==pixelHash('radio',true,'walk',0,-1)")
   assert page.evaluate("pixelHash('radio',true,'walk',0,1)!==pixelHash('radio',true,'crouch',0,1)")
+  # Full renderer and actual sprite alpha extents at authored walking nodes.
+  metrics=page.evaluate("""()=>{
+   const {a,w}=qaPixel,results=[];
+   for(const [id,positions] of [['hall',[75,180,285,380,480]],['path',[28,145,370,480,550,612]],['radio',[300,480]],['store',[420]],['bedroom',[440]],['chapel',[245,445]]]){
+    for(const x of positions){
+     const s=w.NEW();s.room=id;s.x=x;s.lit=true;
+     const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');
+     const ok=a.pixelActor(g,s,0,1,false,true,{gait:'idle',phase:0});
+     const data=g.getImageData(0,0,640,360).data;let minX=640,maxX=-1,minY=360,maxY=-1;
+     for(let yy=0;yy<360;yy++)for(let xx=0;xx<640;xx++)if(data[(yy*640+xx)*4+3]>100){minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);}
+     const foot=a.sceneProjection(id,x);results.push({id,x,ok,foot,minX,maxX,minY,maxY});
+    }
+   }return results;
+  }""")
+  for m in metrics:
+   assert m['ok'] and m['maxY']>=m['minY'],m
+   assert abs(m['maxY']-m['foot']['y'])<=9,m
+   assert abs((m['minX']+m['maxX'])/2-m['foot']['x'])<=25,m
+  guides=page.evaluate("""()=>{const {a,w}=qaPixel,s=w.NEW();s.room='hall';s.lit=true;return w.ROOMS.hall.items.map(i=>({id:i.id,point:a.sceneGuidePoint(s,w.ROOMS.hall,{kind:'item',x:i.x,label:i.label})}));}""")
+  assert [round(g['point']['x']) for g in guides]==[91,177,255,369,493],guides
+  # Capture multiple actual positions with scene props, actor and foreground masks.
+  page.evaluate("""()=>{window.qaGeometry=(id,x)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=x;s.lit=true;s.powered=true;const c=document.querySelector('#pixel-qa');a.render(c.getContext('2d'),w.ROOMS[id],s,0,1,false,true,{gait:'idle',phase:0});};}""")
+  for id,x in [('hall',75),('hall',285),('hall',480),('path',145),('path',550),('store',420),('radio',300),('chapel',245),('chapel',445)]:
+   page.evaluate('([id,x])=>qaGeometry(id,x)',[id,x])
+   page.locator('#pixel-qa').screenshot(path=str(out/('geometry-'+id+'-'+str(x)+'.png')))
+  print('PASS: calibrated path, actor alpha contact bounds, five hall guide anchors, full-render geometry captures')
   page.evaluate('navigator.serviceWorker.ready')
   page.wait_for_function('navigator.serviceWorker.controller !== null')
   assert page.evaluate("""async()=>{for(const n of ['dock.png','dock-dark.png','radio.png','elias.png','path.png','path-dark.png','hall.png','store.png','lamp.png','lamp-dark.png','bedroom.png','cellar.png','chapel.png','kitchen.png']){const r=await caches.match(new URL('./assets/pixel/'+n,location.href));if(!r||!r.ok)return false;}return true;}""")
