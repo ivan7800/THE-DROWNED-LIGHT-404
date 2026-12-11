@@ -746,7 +746,7 @@ export function presenceCreatureFrame(s,t=0,reduce=false){
  const frightened=kind==='warden'&&p.lantern,active=kind==='listener'?alert>.35:kind==='mimic'?!!p.lantern:!frightened;
  return {kind,x,y:288,alert,active,frightened,phase:time*(active?6:2),facing:s.x<x?-1:1};
 }
-function drawPresenceCreature(c,s,t,reduce){
+export function drawPresenceCreature(c,s,t,reduce){
  const f=presenceCreatureFrame(s,t,reduce);if(!f)return;
  const sprite=PRESENCE_SPRITES[f.kind],size=sprite.size,height=sprite.rows.length;
  const wave=reduce?0:Math.sin(f.phase),bob=reduce?0:Math.round(Math.abs(wave)*(f.kind==='listener'?2:1));
