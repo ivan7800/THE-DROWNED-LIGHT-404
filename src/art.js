@@ -169,9 +169,9 @@ export function rebornBackdrop(c,room,s,t,reduce){
  if(!image.complete||!image.naturalWidth)return false;
  c.drawImage(rebornRaster(id,image),0,0,640,360);
  }
- if(id==='store') {rect(c,447,202,6,6,s.powered?'#a1e4ae':'#c15e4e');if(s.powered)glow(c,450,205,20,'#9bdbb64d');}
+ if(id==='store') {const x=painted?443:447,y=painted?175:202;rect(c,x,y,4,4,s.powered?'#a1e4ae':'#c15e4e');if(s.powered)glow(c,x+2,y+2,18,'#9bdbb64d');}
  if(id==='radio'&&s.powered){if(painted){glow(c,267,108,32,'#d7ad6855');rect(c,266,108,3,2,'#efe0a5');}else{glow(c,305,181,38,'#b9d1a74a');rect(c,272,185,65,1,'#b2d8ab');}}if(id==='radio'&&s.ghost?.decision==='reply'&&!s.ghost.finished){glow(c,300,160,50,'#bd715a39');for(let j=0;j<3;j++)rect(c,283+j*15,152,5,3,'#cf796c');}
- rebornSceneEffects(c,id,s,t,reduce);rebornLateEffects(c,room,s,t,reduce);
+ rebornSceneEffects(c,id,s,t,reduce,painted);rebornLateEffects(c,room,s,t,reduce);
  if(id==='dock'||id==='path'){
   if(s.lit&&!painted)glow(c,id==='dock'?545:537,id==='dock'?136:90,66,'#eed3a342');
   if(!reduce){for(let j=0;j<40;j++){let x=(j*97+t*75)%690-25,y=(j*59+t*190)%273;rect(c,x,y,1,7,'#c3d5d52d');}for(let j=0;j<18;j++){let x=(j*71+t*7)%640,y=194+j%6*7;rect(c,x,y,15+j%3*8,1,'#b4d3cc36');}}
@@ -283,10 +283,10 @@ function rebornNewScene(id){
  }
  return o;
 }
-function rebornSceneEffects(c,id,s,t,reduce){
+function rebornSceneEffects(c,id,s,t,reduce,painted=false){
  const time=reduce?0:t;
  if(id==='lamp'){
-  if(s.lit){const x=320+Math.cos(time*.65)*320;poly(c,[[320,125],[x,62],[x,210],[320,179]],'#ffe0a025');glow(c,320,154,142,'#ffe7a66e');}
+  if(s.lit){const x=320+Math.cos(time*.65)*320;if(!painted)poly(c,[[320,125],[x,62],[x,210],[320,179]],'#ffe0a025');glow(c,320,painted?110:154,painted?68:142,painted?'#ffe7a625':'#ffe7a66e');}
   if(s.ghost?.finished)for(let j=0;j<11;j++)rect(c,117+j*36,164-j*17%41,16,12+j*17%41,'#243b49aa');
  }
  if(id==='bedroom'&&s.night?.events.knock&&!s.night.events.seen){rect(c,126,93,12,16,'#111a22');poly(c,[[122,109],[142,109],[149,158],[116,158]],'#111a22');rect(c,129,100,2,1,'#a5b9ab');}
@@ -399,7 +399,7 @@ function rebornLateEffects(c,room,s,t,reduce){
 // BLACKTIDE PIXEL: authored raster art, distinct from the SVG fallback.
 // URLs are relative to the document, so GitHub Pages project paths remain valid.
 const PIXEL_FILES=Object.freeze({
- dock:'dock.png',dark:'dock-dark.png',radio:'radio.png',actor:'elias.png'
+ dock:'dock.png',dark:'dock-dark.png',radio:'radio.png',actor:'elias.png',path:'path.png',pathDark:'path-dark.png',hall:'hall.png',store:'store.png',lamp:'lamp.png',lampDark:'lamp-dark.png'
 });
 const pixelImages=new Map();
 function pixelImage(key){
@@ -417,8 +417,10 @@ export function pixelArtStatus(){
 export function pixelBackdrop(c,s){
  if(typeof c.drawImage!=='function')return false;
  // Preload both dock states so switching the lamp doesn't flash the fallback.
- if(s.room==='dock'){pixelImage('dock');pixelImage('dark');}
- const key=s.room==='dock'?(s.lit?'dock':'dark'):s.room==='radio'?'radio':null;
+ const paired={dock:['dock','dark'],path:['path','pathDark'],lamp:['lamp','lampDark']};
+ const pair=paired[s.room];
+ if(pair)for(const k of pair)pixelImage(k);
+ const key=pair?pair[s.lit?0:1]:['radio','hall','store'].includes(s.room)?s.room:null;
  const img=key?pixelImage(key):null;
  if(!img||img.naturalWidth!==640||img.naturalHeight!==360)return false;
  c.save();c.imageSmoothingEnabled=false;c.drawImage(img,0,0,640,360);c.restore();
