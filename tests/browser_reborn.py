@@ -16,8 +16,8 @@ with sync_playwright() as pw:
     const canvas=document.querySelector('#canvas'),ctx=canvas.getContext('2d');
     window.rc4Draw=(id,frame=0,lit=true)=>{
       let s=NEW();s.room=id;s.powered=lit;s.lit=lit;s.x=320;
-      const ready=rebornBackdrop(ctx,ROOMS[id],s,frame/12,false);
-      render(ctx,ROOMS[id],s,frame/12,1,true,false);
+      const ready=rebornBackdrop(ctx,ROOMS[id],s,(frame+.25)/12,false);
+      render(ctx,ROOMS[id],s,(frame+.25)/12,1,true,false);
       return ready;
     };
     window.rc4Images=()=>({scenes:[...rebornImages.values()].map(i=>[i.complete,i.naturalWidth]),actor:[...rebornActorImages.values()].map(i=>[i.complete,i.naturalWidth])});
