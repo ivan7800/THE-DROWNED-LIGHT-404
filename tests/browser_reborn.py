@@ -20,7 +20,7 @@ with sync_playwright() as pw:
       render(ctx,ROOMS[id],s,(frame+.25)/12,1,true,false);
       return ready;
     };
-    window.rc4StateFrame=(id,change)=>{let s=NEW();s.room=id;s.powered=false;s.lit=change;s.island={minutes:change?180:0,beacon:change,crate:change};s.x=320;render(ctx,ROOMS[id],s,0,1,false,true);return canvas.toDataURL();};
+    window.rc4StateFrame=(id,change)=>{let s=NEW();s.room=id;s.powered=false;s.lit=change;s.island={minutes:change?180:0,beacon:change,crate:change};s.x=55;render(ctx,ROOMS[id],s,0,1,false,true);return canvas.toDataURL();};
     window.rc4Raster=()=>[...RAS.values()].filter(x=>x instanceof HTMLCanvasElement).length;
     window.rc4Images=()=>({scenes:[...rebornImages.values()].map(i=>[i.complete,i.naturalWidth]),actor:[...rebornActorImages.values()].map(i=>[i.complete,i.naturalWidth])});
     })();""")
