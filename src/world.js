@@ -366,7 +366,7 @@ export function machineryPlan(s,id){
  return actions.length?{id,actions}:null;
 }
 export function machineryStep(plan,completed,action){
- const done=Array.isArray(completed)?completed.filter((v,i)=>v===plan.actions[i]).slice(0,plan.actions.length):[];
+ const done=[];if(Array.isArray(completed))for(let i=0;i<plan.actions.length&&completed[i]===plan.actions[i];i++)done.push(completed[i]);
  if(done.length>=plan.actions.length)return {completed:done,complete:true,accepted:false};
  if(action!==plan.actions[done.length])return {completed:done,complete:false,accepted:false};
  const next=[...done,action];return {completed:next,complete:next.length===plan.actions.length,accepted:true};
