@@ -21,7 +21,7 @@ try:
   page.goto(url)
   page.evaluate("""async()=>{const a=await import('./src/art.js'),w=await import('./src/world.js');window.qaPixel={a,w};}""")
   # Dedicated canvas verifies the actual game renderer without a prepared game save.
-  page.evaluate("""()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.id='pixel-qa';c.style.cssText='display:block;width:960px;height:540px;image-rendering:pixelated';document.body.replaceChildren(c);window.qaDraw=(id,lit,gait='walk',phase=0,face=1)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=200;s.lit=lit;s.powered=lit;const g=c.getContext('2d');const b=a.pixelBackdrop(g,s),p=a.pixelActor(g,s,0,face,gait!=='idle',false,{gait,phase});return {b,p};};}""")
+  page.evaluate("""()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.id='pixel-qa';c.style.cssText='position:fixed;left:0;top:0;z-index:9999;display:block;width:960px;height:540px;image-rendering:pixelated';document.body.append(c);window.qaDraw=(id,lit,gait='walk',phase=0,face=1)=>{const {a,w}=qaPixel,s=w.NEW();s.room=id;s.x=200;s.lit=lit;s.powered=lit;const g=c.getContext('2d');const b=a.pixelBackdrop(g,s),p=a.pixelActor(g,s,0,face,gait!=='idle',false,{gait,phase});return {b,p};};}""")
   for id,lit in [('dock',False),('dock',True),('radio',True)]:
    page.wait_for_function("([id,lit])=>{const r=qaDraw(id,lit);return r.b&&r.p;}",arg=[id,lit])
    page.locator('#pixel-qa').screenshot(path=str(out/(id+('-on' if lit else '-off')+'.png')))
