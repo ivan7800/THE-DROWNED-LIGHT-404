@@ -1,0 +1,5 @@
+# RC5.5.1 — depth-aware interactions
+
+The three depth-enabled rooms now share standing-position interaction anchors between input, prompts, visual hotspot and route guidance. These are distinct from the drawn object anchors. The existing logical horizontal radius is retained, and physical depth and a sampled obstacle-free segment are required when the painted scene is available. Guidance can show vertical arrows or a return toward the baseline. Radio and generator require an approach to their operating positions; hall doors retain compatibility with the original baseline. The fuse pickup remains accessible in front of crates. Non-depth rooms and failed image loads keep original interaction behavior. No changes to campaign or save schema. Version 0.9.12-rc.5.5.1.
+
+Four additional Node tests and a Chromium keyboard interaction regression added. Results pending. The collision geometry remains approximate and only three rooms support depth. This is not a full navmesh/pathfinding solution; guide arrows are local, not guaranteed optimal routes. No new artwork, door animation, full campaign or hardware validation. No quality score claimed.
